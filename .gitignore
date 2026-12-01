@@ -29,3 +29,6 @@ third_party/
 app/src/main/assets/public/
 app/src/main/assets/models/
 app/src/main/assets/presets.zip
+
+# APK đóng gói để cài (chứa tài nguyên AutoColor gốc, không đưa lên GitHub)
+dist/
