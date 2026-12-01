@@ -1,0 +1,31 @@
+# Gradle / Android Studio
+.gradle/
+build/
+app/build/
+app/.cxx/
+.externalNativeBuild/
+captures/
+local.properties
+*.iml
+.idea/
+
+# Nhật ký build, file tạm
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Mã nguồn LibRaw: tải bằng tools/fetch-libraw.ps1 (không đưa vào repo)
+third_party/
+
+# Không bao giờ đưa lên: khóa ký APK, file APK/AAB
+*.jks
+*.keystore
+*.apk
+*.aab
+
+# Tài nguyên của bản AutoColor gốc (giao diện, model, preset) được chép vào lúc build từ autocolor.root,
+# không nằm trong repo này
+app/src/main/assets/public/
+app/src/main/assets/models/
+app/src/main/assets/presets.zip

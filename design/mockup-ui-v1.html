@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoColor mobile – mẫu giao diện v1</title>
+<style>
+/* Token ngữ nghĩa – lấy đúng bảng màu của bản gốc (style.css), chỉ thêm vai trò mới */
+:root {
+  --bg: #0f1012; --bg2: #16171a; --bg3: #1d1f23; --bg4: #24262b; --line: #2a2c31; --line2: #34373d;
+  --text: #e9e7e3; --muted: #9a9ca2; --dim: #5d6067;
+  --accent: #f0a04b; --accent2: #ffbd73; --accentInk: #1b1206; --accentSoft: #f0a04b26;
+  --scrim: #000000a6; --glass: #0d0e10cc;
+  --r-sm: 8px; --r: 12px; --r-lg: 18px;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --hit: 48px;
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #08090a; color: var(--text); }
+.page { max-width: 1760px; margin: 0 auto; padding: 32px 28px 64px; }
+.page > header h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.01em; }
+.page > header p { color: var(--muted); margin: 0; max-width: 860px; line-height: 1.55; font-size: 15px; }
+.row { display: flex; flex-wrap: wrap; gap: 36px 28px; margin-top: 28px; }
+.shot { width: 393px; }
+.shot h2 { font-size: 15px; margin: 0 0 10px; display: flex; gap: 8px; align-items: center; }
+.shot h2 em { font-style: normal; background: var(--accent); color: var(--accentInk); border-radius: 6px; padding: 1px 7px; font-size: 13px; }
+.notes { margin: 12px 0 0; padding: 0; list-style: none; font-size: 13.5px; line-height: 1.5; color: #cfccc6; }
+.notes li { display: flex; gap: 8px; margin-bottom: 6px; }
+.notes li b.n { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--accentInk); font-size: 12px; display: grid; place-items: center; margin-top: 1px; }
+
+/* ---------- Khung điện thoại 393×873 (Redmi 10: 1080×2400 @ 2.75) ---------- */
+.phone { position: relative; width: 393px; height: 873px; border-radius: 34px; overflow: hidden; background: var(--bg); outline: 6px solid #1b1c1f; box-shadow: 0 30px 60px #0008; display: flex; flex-direction: column; font-size: 14px; }
+.sb { height: 26px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 12px; color: #d8d6d2; }
+.sb span:last-child { letter-spacing: 2px; }
+.gesture { height: 14px; flex: none; display: grid; place-items: center; background: var(--bg2); }
+.gesture::after { content: ""; width: 108px; height: 4px; border-radius: 2px; background: #ffffff55; }
+
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Thanh trên */
+.appbar { height: 52px; flex: none; display: flex; align-items: center; gap: 2px; padding: 0 8px 0 4px; background: var(--bg); }
+.ib { width: var(--hit); height: var(--hit); border: 0; background: none; color: var(--text); display: grid; place-items: center; border-radius: 12px; padding: 0; }
+.ib.on { color: var(--accent); background: var(--accentSoft); }
+.ttl { flex: 1; min-width: 0; padding-left: 2px; line-height: 1.2; }
+.ttl b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ttl small { color: var(--muted); font-size: 12px; }
+.pill { height: 38px; border-radius: 19px; border: 0; padding: 0 16px 0 12px; display: inline-flex; align-items: center; gap: 6px; font-weight: 650; font-size: 14px; background: var(--accent); color: var(--accentInk); }
+.pill svg.i { width: 18px; height: 18px; stroke-width: 2.1; }
+.pill.ghost { background: var(--bg3); color: var(--text); border: 1px solid var(--line2); }
+.pill[disabled] { background: var(--bg3); color: var(--dim); }
+
+/* Khung xem */
+.viewer { position: relative; flex: 1 1 auto; min-height: 0; background: #0a0a0b; overflow: hidden; }
+.viewer .ph { position: absolute; inset: 8px 0; display: grid; place-items: center; }
+.viewer .ph svg { height: 100%; width: auto; max-width: 100%; display: block; border-radius: 2px; }
+.chip { position: absolute; background: var(--glass); border: 1px solid #ffffff1a; color: #e6e3de; border-radius: 999px; font-size: 11.5px; padding: 5px 10px; backdrop-filter: blur(6px); }
+.ovbtn { position: absolute; display: flex; background: var(--glass); border: 1px solid #ffffff1a; border-radius: 24px; backdrop-filter: blur(6px); }
+.ovbtn .ib { width: 44px; height: 44px; color: #f2efe9; }
+.ovbtn .ib[disabled] { color: #ffffff4d; }
+
+/* So sánh */
+.split .ph.before { filter: saturate(.42) brightness(.8) contrast(.86) sepia(.12); clip-path: inset(0 50% 0 0); }
+.divider { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px #0006; }
+.divider i { position: absolute; top: 50%; left: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: #fff; color: #111; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 15px; box-shadow: 0 2px 10px #0008; }
+.tag { position: absolute; top: 12px; font-size: 11.5px; font-weight: 600; padding: 4px 9px; border-radius: 6px; background: var(--glass); }
+
+/* Dải ảnh */
+.strip { height: 64px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: var(--bg); border-top: 1px solid var(--line); overflow: hidden; }
+.th { width: 46px; height: 46px; border-radius: 8px; flex: none; overflow: hidden; position: relative; border: 2px solid transparent; }
+.th svg { width: 100%; height: 100%; display: block; }
+.th.on { border-color: var(--accent); }
+.th .ck { position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #fff; background: #0006; }
+.th .ck.y { background: var(--accent); border-color: var(--accent); }
+.th .ck.y::after { content: ""; position: absolute; left: 4.5px; top: 1.5px; width: 4px; height: 8px; border: solid var(--accentInk); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.th.add { display: grid; place-items: center; border: 1.5px dashed var(--line2); color: var(--muted); }
+.strip .cnt { margin-left: auto; color: var(--muted); font-size: 12px; flex: none; }
+
+/* Bảng chỉnh dạng tấm trượt từ dưới */
+.sheet { flex: none; background: var(--bg2); border-top-left-radius: var(--r-lg); border-top-right-radius: var(--r-lg); border-top: 1px solid var(--line2); display: flex; flex-direction: column; overflow: hidden; }
+.grab { height: 18px; flex: none; display: grid; place-items: center; }
+.grab::after { content: ""; width: 36px; height: 4px; border-radius: 2px; background: var(--line2); }
+.sh-head { display: flex; align-items: center; gap: 10px; padding: 0 14px 8px; flex: none; }
+.sh-head h3 { margin: 0; font-size: 15.5px; font-weight: 650; flex: 1; display: flex; align-items: center; gap: 8px; }
+.step { width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--accentInk); font-size: 11.5px; font-weight: 700; display: grid; place-items: center; font-style: normal; }
+.link { color: var(--accent); font-size: 13.5px; background: none; border: 0; padding: 10px 4px; font-weight: 500; }
+.hist { width: 74px; height: 30px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; }
+.sh-body { flex: 1; min-height: 0; overflow: hidden; padding: 2px 14px 10px; }
+.btns { display: flex; gap: 8px; margin: 2px 0 10px; }
+.btn { flex: 1; height: 44px; border-radius: 10px; border: 1px solid var(--line2); background: var(--bg3); color: var(--text); font-weight: 600; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: var(--accentInk); }
+.sl { padding: 6px 0 8px; }
+.sl-h { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 9px; }
+.sl-h b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+.sl-h b.chg { color: var(--accent2); }
+.tr { position: relative; height: 4px; border-radius: 2px; background: var(--line2); margin: 0 9px; }
+.tr i { position: absolute; top: 0; bottom: 0; left: var(--a); width: calc(var(--b) - var(--a)); background: var(--accent); border-radius: 2px; }
+.tr s { position: absolute; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #f4f1ec; box-shadow: 0 1px 4px #0009; }
+.tr.zero::before { content: ""; position: absolute; left: 50%; top: -4px; width: 2px; height: 12px; margin-left: -1px; background: var(--dim); border-radius: 1px; }
+.tr.temp { background: linear-gradient(90deg, #4c86d9, #d8d2c4 50%, #e8b23f); }
+.tr.tint { background: linear-gradient(90deg, #4fbf6a, #d8d2c4 50%, #d65ac8); }
+.tr.temp i, .tr.tint i { display: none; }
+.acc { display: flex; align-items: center; justify-content: space-between; height: 44px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+.acc b { color: var(--text); font-weight: 600; }
+.chk { display: flex; align-items: center; gap: 10px; height: 40px; font-size: 13.5px; color: #d5d2cc; }
+.chk i { width: 20px; height: 20px; border-radius: 5px; border: 1.5px solid var(--line2); flex: none; }
+.chk i.y { background: var(--accent); border-color: var(--accent); }
+
+/* Thư viện preset trong tấm trượt */
+.applied { background: var(--bg3); border: 1px solid var(--line2); border-radius: var(--r); padding: 10px 12px 6px; margin-bottom: 10px; }
+.applied .top { display: flex; align-items: center; gap: 8px; }
+.applied .top div { flex: 1; min-width: 0; }
+.applied .top b { display: block; font-size: 14px; }
+.applied .top small { color: var(--muted); font-size: 12px; }
+.search { height: 44px; border-radius: 22px; background: var(--bg); border: 1px solid var(--line2); display: flex; align-items: center; gap: 8px; padding: 0 14px; color: var(--muted); font-size: 14px; }
+.chips { display: flex; gap: 6px; margin: 10px 0 6px; overflow: hidden; }
+.chips span { flex: none; height: 32px; border-radius: 16px; padding: 0 12px; display: inline-flex; align-items: center; font-size: 13px; border: 1px solid var(--line2); color: #d5d2cc; }
+.chips span.on { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+.grp { display: flex; align-items: center; gap: 8px; height: 46px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.grp b { flex: 1; font-weight: 600; }
+.grp small { color: var(--muted); font-size: 12px; }
+.it { display: flex; align-items: center; gap: 10px; height: 46px; padding-left: 14px; font-size: 14px; color: #d5d2cc; border-bottom: 1px solid #ffffff08; }
+.it span { flex: 1; }
+.it small { color: var(--muted); font-size: 12px; }
+.it.on { color: var(--accent2); font-weight: 600; background: var(--accentSoft); border-radius: 8px; border-bottom-color: transparent; }
+
+/* Thanh công cụ dưới */
+.nav { flex: none; height: 62px; display: grid; grid-template-columns: repeat(7, 1fr); background: var(--bg2); border-top: 1px solid var(--line); }
+.nav a { white-space: nowrap; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--muted); font-size: 10.5px; text-decoration: none; position: relative; }
+.nav a.on { color: var(--accent); font-weight: 600; }
+.nav a.on::before { content: ""; position: absolute; top: 0; left: 26%; right: 26%; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); }
+.nav a .dot { position: absolute; top: 9px; right: 30%; width: 7px; height: 7px; border-radius: 50%; background: var(--accent2); }
+
+/* Màn trống */
+.empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 28px 40px; text-align: center; }
+.empty .ic { width: 84px; height: 84px; border-radius: 24px; background: var(--bg3); border: 1px solid var(--line2); display: grid; place-items: center; color: var(--accent); margin-bottom: 20px; }
+.empty .ic svg.i { width: 38px; height: 38px; stroke-width: 1.6; }
+.empty h2 { font-size: 20px; margin: 0 0 8px; }
+.empty p { color: var(--muted); font-size: 13.5px; line-height: 1.5; margin: 0 0 26px; }
+.empty .btn { width: 100%; flex: none; height: 52px; font-size: 15.5px; border-radius: 14px; margin-bottom: 10px; }
+
+/* Menu & thanh chọn nhiều */
+.scrim { position: absolute; inset: 0; background: var(--scrim); }
+.menu { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg2); border-radius: var(--r-lg) var(--r-lg) 0 0; padding-bottom: 14px; border-top: 1px solid var(--line2); }
+.menu h4 { margin: 6px 18px 2px; font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.mi { display: flex; align-items: center; gap: 14px; height: 50px; padding: 0 18px; font-size: 15px; }
+.mi span { flex: 1; }
+.mi small { color: var(--muted); font-size: 13px; }
+.mi svg.i { color: #cfccc6; }
+.sep { height: 1px; background: var(--line); margin: 6px 0; }
+.selbar { flex: none; background: var(--bg2); border-top: 1px solid var(--line2); padding: 10px 12px 12px; }
+.selbar .hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 14px; }
+.selbar .hd b { font-weight: 650; }
+.selbar .acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.selbar .acts div { height: 64px; border-radius: 12px; background: var(--bg3); border: 1px solid var(--line2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 11.5px; color: #d5d2cc; text-align: center; line-height: 1.15; }
+.selbar .acts div.dn { color: #ff8a7a; }
+.toast { position: absolute; left: 50%; bottom: 236px; transform: translateX(-50%); white-space: nowrap; background: #2b2d32; border: 1px solid var(--line2); border-radius: 12px; padding: 10px 14px; font-size: 13px; display: flex; gap: 12px; align-items: center; box-shadow: 0 8px 24px #0009; }
+.toast b { color: var(--accent); }
+
+/* Ghim chú thích */
+.pin { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--accentInk); font-size: 12px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 0 0 3px #0009; z-index: 20; }
+
+/* Phần chữ */
+.doc { margin-top: 56px; display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 22px; }
+.card { background: #111214; border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; }
+.card h3 { margin: 0 0 12px; font-size: 16px; }
+.card table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.card td, .card th { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.45; }
+.card th { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+.card ul { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; color: #d5d2cc; }
+.card code { font-size: 12.5px; background: var(--bg3); border-radius: 4px; padding: 1px 5px; }
+.bad { color: #ff9a8a; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#27335e"/><stop offset=".38" stop-color="#7d5a8c"/><stop offset=".62" stop-color="#f08f5a"/><stop offset=".72" stop-color="#ffd59a"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3a46c"/><stop offset=".5" stop-color="#6a4a6e"/><stop offset="1" stop-color="#1f2440"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6dc"/><stop offset=".45" stop-color="#ffd38c"/><stop offset="1" stop-color="#ffd38c" stop-opacity="0"/></radialGradient>
+    <symbol id="photo" viewBox="0 0 400 600">
+      <rect width="400" height="600" fill="url(#sky)"/>
+      <circle cx="250" cy="372" r="90" fill="url(#sun)"/>
+      <path d="M0 330 L60 262 L110 300 L170 228 L240 318 L300 268 L400 322 V420 H0Z" fill="#4b3a63"/>
+      <path d="M0 372 L80 318 L150 356 L230 300 L320 360 L400 330 V420 H0Z" fill="#2e2747"/>
+      <rect y="410" width="400" height="190" fill="url(#lake)"/>
+      <rect x="196" y="420" width="108" height="3" fill="#ffe2b0" opacity=".8"/>
+      <rect x="212" y="436" width="76" height="2" fill="#ffe2b0" opacity=".6"/>
+      <rect x="226" y="452" width="48" height="2" fill="#ffe2b0" opacity=".45"/>
+      <path d="M0 520 C80 500 140 512 200 530 C260 548 330 540 400 520 V600 H0Z" fill="#14152a"/>
+      <g fill="#0d0d1a"><circle cx="120" cy="438" r="10"/><path d="M108 452 h24 l6 60 h-36z"/><path d="M110 512 h9 v34 h-9z M122 512 h9 v34 h-9z"/></g>
+    </symbol>
+    <symbol id="photo2" viewBox="0 0 400 600"><rect width="400" height="600" fill="#3b5d4a"/><rect y="330" width="400" height="270" fill="#21352c"/><circle cx="290" cy="150" r="60" fill="#d9e6c9"/></symbol>
+    <symbol id="photo3" viewBox="0 0 400 600"><rect width="400" height="600" fill="#a9603c"/><rect y="280" width="400" height="320" fill="#5b2e22"/><circle cx="120" cy="200" r="70" fill="#f3c690"/></symbol>
+    <symbol id="photo4" viewBox="0 0 400 600"><rect width="400" height="600" fill="#2d4a74"/><path d="M0 380 L200 220 L400 380 V600 H0Z" fill="#cdd6e2"/></symbol>
+    <symbol id="photo5" viewBox="0 0 400 600"><rect width="400" height="600" fill="#6b6b73"/><rect x="60" y="120" width="280" height="360" rx="20" fill="#e2c9b1"/></symbol>
+
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M12 4v16"/><path d="M12 4H5.5A2.5 2.5 0 0 0 3 6.5v11A2.5 2.5 0 0 0 5.5 20H12z" fill="currentColor" fill-opacity=".35" stroke="none"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
+    <symbol id="i-half" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-adjust" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></symbol>
+    <symbol id="i-match" viewBox="0 0 24 24"><path d="M12 3.5s6 6.4 6 10.6a6 6 0 0 1-12 0C6 9.9 12 3.5 12 3.5z"/><path d="M12 20.1a6 6 0 0 1-6-6c0-.7.2-1.5.5-2.3H12z" fill="currentColor" fill-opacity=".45" stroke="none"/></symbol>
+    <symbol id="i-preset" viewBox="0 0 24 24"><path d="m12 3.5-9 5 9 5 9-5-9-5zM3 13.5l9 5 9-5"/></symbol>
+    <symbol id="i-skin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9 10h.01M15 10h.01" stroke-width="2.6"/><path d="M8.6 14.6c1 1.2 2.1 1.8 3.4 1.8s2.4-.6 3.4-1.8"/></symbol>
+    <symbol id="i-heal" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.4 2.4M15.3 15.3l2.4 2.4M6.3 17.7l2.4-2.4M15.3 8.7l2.4-2.4"/></symbol>
+    <symbol id="i-body" viewBox="0 0 24 24"><circle cx="12" cy="4.6" r="2"/><path d="M7 9.5c3.2.8 6.8.8 10 0M12 9.8v5M12 14.8l-3 6.2M12 14.8l3 6.2"/></symbol>
+    <symbol id="i-erase" viewBox="0 0 24 24"><path d="M20 20H9.5L4.2 14.7a1.5 1.5 0 0 1 0-2.1l8.4-8.4a1.5 1.5 0 0 1 2.1 0l5.1 5.1a1.5 1.5 0 0 1 0 2.1L12 19.2M8.5 10.3l5.2 5.2"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="m21 16-5-5-9 9"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12 4 7.5"/></symbol>
+    <symbol id="i-batch" viewBox="0 0 24 24"><rect x="7" y="3" width="14" height="14" rx="2.5"/><path d="M3 7.5V18a3 3 0 0 0 3 3h10.5"/></symbol>
+    <symbol id="i-quality" viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.2"/><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.2A2.2 2.2 0 0 0 4 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2h2.3"/></symbol>
+    <symbol id="i-paste" viewBox="0 0 24 24"><rect x="5.5" y="5" width="13" height="16" rx="2.2"/><path d="M9 5V3.5h6V5M9 11h6M9 15h4"/></symbol>
+    <symbol id="i-sync" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 0 1 13-5.1L20 9.5M20 4v5.5h-5.5M19.5 12a7.5 7.5 0 0 1-13 5.1L4 14.5M4 20v-5.5h5.5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-pick" viewBox="0 0 24 24"><path d="m14.5 4.5 5 5M17 7 7.5 16.5 5 19l-1-1 2.5-2.5L16 6"/><path d="m13 5.5 5.5 5.5"/></symbol>
+    <symbol id="i-hist" viewBox="0 0 74 30"><path d="M0 30 C6 29 9 22 14 20 S22 8 28 10 S36 22 42 17 S52 4 58 9 S68 24 74 27 V30Z" fill="#d6d2cc" fill-opacity=".55" stroke="none"/></symbol>
+  </defs>
+</svg>
+
+<div class="page">
+<header>
+  <h1>AutoColor trên Redmi 10 · Mẫu giao diện v1</h1>
+  <p>Mục tiêu: dồn mọi thao tác xuống vùng ngón cái, để ảnh chiếm nhiều chỗ nhất. Chỉ sắp xếp lại các nút và bảng chỉnh có sẵn của bản gốc. Thuật toán, thông số, preset và kết quả xuất giữ nguyên. Khung vẽ 393×873 điểm, đúng kích thước màn hình Redmi 10.</p>
+</header>
+
+<div class="row">
+
+<!-- ================= 1. Màn trống ================= -->
+<section class="shot">
+  <h2><em>1</em> Mở app (chưa có ảnh)</h2>
+  <div class="phone">
+    <div class="sb"><span>9:41</span><span>▴▴ ▮</span></div>
+    <div class="appbar">
+      <button class="ib" data-pin="2"><svg class="i"><use href="#i-menu"/></svg></button>
+      <div class="ttl"><b>AutoColor</b></div>
+      <button class="pill" disabled><svg class="i"><use href="#i-export"/></svg>Xuất</button>
+    </div>
+    <div class="empty">
+      <div class="ic"><svg class="i"><use href="#i-image"/></svg></div>
+      <h2>Chọn ảnh để bắt đầu</h2>
+      <p>JPG, PNG, WebP, TIFF và RAW của các hãng<br>(ARW, CR2/CR3, NEF, RAF, RW2, ORF, DNG…)</p>
+      <button class="btn pri" data-pin="1"><svg class="i"><use href="#i-image"/></svg>Mở ảnh</button>
+      <button class="btn"><svg class="i"><use href="#i-folder"/></svg>Mở dự án đã lưu</button>
+    </div>
+    <div class="gesture" style="background:var(--bg)"></div>
+  </div>
+  <ul class="notes">
+    <li><b class="n">1</b><span>Hai nút lớn ở giữa thay cho dòng chữ "Kéo ảnh vào đây", vì điện thoại không kéo thả được.</span></li>
+    <li><b class="n">2</b><span>Nút ☰ mở menu gồm các lệnh ít dùng: dự án, Lưu look .cube, Xuất hàng loạt, chất lượng xuất. Xem màn 5.</span></li>
+  </ul>
+</section>
+
+<!-- ================= 2. Đang chỉnh ================= -->
+<section class="shot">
+  <h2><em>2</em> Đang chỉnh · Chuẩn hóa</h2>
+  <div class="phone">
+    <div class="sb"><span>9:41</span><span>▴▴ ▮</span></div>
+    <div class="appbar">
+      <button class="ib"><svg class="i"><use href="#i-menu"/></svg></button>
+      <div class="ttl"><b>KIM08123 WS PHOTOWALK.arw</b><small>3 / 12 · RAW</small></div>
+      <button class="ib" data-pin="1"><svg class="i"><use href="#i-compare"/></svg></button>
+      <button class="pill"><svg class="i"><use href="#i-export"/></svg>Xuất</button>
+    </div>
+    <div class="viewer">
+      <div class="ph"><svg viewBox="0 0 400 600"><use href="#photo"/></svg></div>
+      <span class="chip" style="left:10px;top:10px">4688×7028 · 38%</span>
+      <div class="ovbtn" style="right:10px;top:8px"><button class="ib"><svg class="i"><use href="#i-expand"/></svg></button></div>
+      <div class="ovbtn" data-pin="2" style="left:10px;bottom:10px"><button class="ib"><svg class="i"><use href="#i-undo"/></svg></button><button class="ib" disabled><svg class="i"><use href="#i-redo"/></svg></button></div>
+      <div class="ovbtn" data-pin="3" style="right:10px;bottom:10px"><button class="ib"><svg class="i"><use href="#i-half"/></svg></button></div>
+    </div>
+    <div class="strip" data-pin="4">
+      <div class="th"><svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><use href="#photo2"/></svg></div>
+      <div class="th"><svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><use href="#photo3"/></svg></div>
+      <div class="th on"><svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><use href="#photo"/></svg></div>
+      <div class="th"><svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><use href="#photo4"/></svg></div>
+      <div class="th"><svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><use href="#photo5"/></svg></div>
+      <div class="th add"><svg class="i"><use href="#i-plus"/></svg></div>
+    </div>
+    <div class="sheet" style="height:312px">
+      <div class="grab"></div>
+      <div class="sh-head">
+        <h3><i class="step">1</i>Chuẩn hóa ảnh gốc</h3>
+        <svg data-pin="5" class="hist" viewBox="0 0 74 30"><use href="#i-hist"/></svg>
+        <button class="link">Đặt lại</button>
+      </div>
+      <div class="sh-body">
+        <div class="btns"><button class="btn pri">Tự động</button><button class="btn"><svg class="i" style="width:18px;height:18px"><use href="#i-pick"/></svg>Chấm điểm xám</button></div>
+        <div class="sl"><div class="sl-h"><span>Giữ không khí ánh sáng</span><b>15</b></div><div class="tr"><i style="--a:0%;--b:15%"></i><s style="left:15%"></s></div></div>
+        <div class="acc"><b>Thông số chuẩn hóa</b><svg class="i"><use href="#i-chev-d"/></svg></div>
+        <div class="sl"><div class="sl-h"><span>Nhiệt độ</span><b class="chg">+12</b></div><div class="tr temp zero"><s style="left:56%"></s></div></div>
+        <div class="sl"><div class="sl-h"><span>Tint</span><b>0</b></div><div class="tr tint zero"><s style="left:50%"></s></div></div>
+        <div class="sl"><div class="sl-h"><span>Phơi sáng</span><b class="chg">+0,35</b></div><div class="tr zero"><i style="--a:50%;--b:55.8%"></i><s style="left:55.8%"></s></div></div>
+      </div>
+    </div>
+    <nav class="nav" data-pin="6">
+      <a class="on"><svg class="i"><use href="#i-adjust"/></svg>Chuẩn hóa</a>
+      <a><svg class="i"><use href="#i-match"/></svg>Match</a>
+      <a><svg class="i"><use href="#i-preset"/></svg><span class="dot"></span>Preset</a>
+      <a><svg class="i"><use href="#i-skin"/></svg>Màu da</a>
+      <a><svg class="i"><use href="#i-heal"/></svg>Tì vết</a>
+      <a><svg class="i"><use href="#i-body"/></svg>Nắn dáng</a>
+      <a><svg class="i"><use href="#i-erase"/></svg>Xóa vật</a>
+    </nav>
+    <div class="gesture"></div>
+  </div>
+  <ul class="notes">
+    <li><b class="n">1</b><span><b>So sánh</b> và <b>Xuất</b> luôn hiện trên thanh trên cùng, không cần vuốt tìm. Tên ảnh và vị trí (3/12) cho biết đang sửa ảnh nào.</span></li>
+    <li><b class="n">2</b><span>Hoàn tác / làm lại nằm ở góc dưới ảnh, gần ngón cái. Bỏ hàng 8 nút nổi đang che phần trên ảnh.</span></li>
+    <li><b class="n">3</b><span>◐ giữ để xem ảnh gốc, ⤢ để xem toàn màn hình. Vuốt ngang trên ảnh (khi chưa zoom) để sang ảnh trước hoặc sau, thay cho nút ‹ ›.</span></li>
+    <li><b class="n">4</b><span>Dải ảnh luôn thấy được. Chạm để đổi ảnh, giữ lâu để chọn nhiều ảnh (màn 6).</span></li>
+    <li><b class="n">5</b><span>Histogram thu nhỏ vào đầu bảng, nhường khoảng 90 px cho thanh trượt. Bảng chỉ hiện mục đang chọn, không phải cuộn qua cả 7 mục.</span></li>
+    <li><b class="n">6</b><span>7 mục chỉnh của bản gốc thành thanh công cụ dưới cùng ("Tì vết" = Xóa khuyết điểm). Chấm cam báo mục đang bật, ví dụ đang áp preset.</span></li>
+  </ul>
+</section>
+
+<!-- ================= 3. Preset ================= -->
+<section class="shot">
+  <h2><em>3</em> Preset (thư viện + cường độ chung một chỗ)</h2>
+  <div class="phone">
+    <div class="sb"><span>9:41</span><span>▴▴ ▮</span></div>
+    <div class="appbar">
+      <button class="ib"><svg class="i"><use href="#i-menu"/></svg></button>
+      <div class="ttl"><b>KIM08123 WS PHOTOWALK.arw</b><small>3 / 12 · RAW</small></div>
+      <button class="ib"><svg class="i"><use href="#i-compare"/></svg></button>
+      <button class="pill"><svg class="i"><use href="#i-export"/></svg>Xuất</button>
+    </div>
+    <div class="viewer">
+      <div class="ph"><svg viewBox="0 0 400 600" style="filter:saturate(1.15) sepia(.12)"><use href="#photo"/></svg></div>
+      <div class="ovbtn" style="left:10px;bottom:10px"><button class="ib"><svg class="i"><use href="#i-undo"/></svg></button><button class="ib" disabled><svg class="i"><use href="#i-redo"/></svg></button></div>
+      <div class="ovbtn" style="right:10px;bottom:10px"><button class="ib"><svg class="i"><use href="#i-half"/></svg></button></div>
+    </div>
+    <div class="sheet" style="height:486px">
+      <div class="grab" data-pin="1"></div>
+      <div class="sh-head">
+        <h3>Preset / LUT <small style="color:var(--muted);font-weight:500;font-size:13px">1.347</small></h3>
+        <button class="link">+ Thêm</button>
+      </div>
+      <div class="sh-body">
+        <div class="applied" data-pin="2">
+          <div class="top">
+            <div><b>Light &amp; Soft</b><small>BST1_NangTho · Still Miracle</small></div>
+            <button class="link" style="padding:6px">Sửa</button>
+            <button class="ib" style="width:40px;height:40px"><svg class="i"><use href="#i-x"/></svg></button>
+          </div>
+          <div class="sl"><div class="sl-h"><span>Cường độ</span><b>80</b></div><div class="tr"><i style="--a:0%;--b:80%"></i><s style="left:80%"></s></div></div>
+        </div>
+        <div class="search"><svg class="i" style="width:19px;height:19px"><use href="#i-search"/></svg>Tìm preset, bộ sưu tập…</div>
+        <div class="chips" data-pin="3"><span class="on">Tất cả</span><span>Preset BST1</span><span>Của tôi</span><span>Thư viện</span></div>
+        <div class="grp"><svg class="i"><use href="#i-chev-d"/></svg><b>BST1_NangTho</b><small>27</small></div>
+        <div class="it"><span>Antique Softness</span><small>Aurelius</small></div>
+        <div class="it"><span>Caramel</span><small>Still Miracle</small></div>
+        <div class="it on"><span>Light &amp; Soft</span><svg class="i" style="width:18px;height:18px;margin-right:8px"><use href="#i-check"/></svg></div>
+        <div class="it"><span>London Rain</span><small>Still Miracle</small></div>
+        <div class="grp"><svg class="i"><use href="#i-chev-r"/></svg><b>BST1_Cinema</b></div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a><svg class="i"><use href="#i-adjust"/></svg>Chuẩn hóa</a>
+      <a><svg class="i"><use href="#i-match"/></svg>Match</a>
+      <a class="on"><svg class="i"><use href="#i-preset"/></svg>Preset</a>
+      <a><svg class="i"><use href="#i-skin"/></svg>Màu da</a>
+      <a><svg class="i"><use href="#i-heal"/></svg>Tì vết</a>
+      <a><svg class="i"><use href="#i-body"/></svg>Nắn dáng</a>
+      <a><svg class="i"><use href="#i-erase"/></svg>Xóa vật</a>
+    </nav>
+    <div class="gesture"></div>
+  </div>
+  <ul class="notes">
+    <li><b class="n">1</b><span>Kéo thanh nắm lên hoặc xuống để đổi chiều cao bảng: nhỏ (thấy nhiều ảnh) hoặc lớn (thấy nhiều preset). Khi đó dải ảnh tự ẩn.</span></li>
+    <li><b class="n">2</b><span>Preset đang áp luôn nằm trên cùng, có cường độ, nút Sửa ("Mở preset trong bảng chỉnh") và nút bỏ. Chạm preset khác để thử ngay mà không phải đổi qua lại hai thẻ.</span></li>
+    <li><b class="n">3</b><span>Tìm kiếm và danh sách bộ sưu tập dùng đúng thư viện gốc. Các chip lọc nhanh tương ứng ba nguồn: Preset BST1, Preset của tôi, Thư viện preset.</span></li>
+  </ul>
+</section>
+
+<!-- ================= 4. So sánh ================= -->
+<section class="shot">
+  <h2><em>4</em> So sánh trước / sau</h2>
+  <div class="phone">
+    <div class="sb"><span>9:41</span><span>▴▴ ▮</span></div>
+    <div class="appbar">
+      <button class="ib"><svg class="i"><use href="#i-menu"/></svg></button>
+      <div class="ttl"><b>KIM08123 WS PHOTOWALK.arw</b><small>Đang so sánh</small></div>
+      <button class="ib on" data-pin="1"><svg class="i"><use href="#i-compare"/></svg></button>
+      <button class="pill"><svg class="i"><use href="#i-export"/></svg>Xuất</button>
+    </div>
+    <div class="viewer split">
+      <div class="ph"><svg viewBox="0 0 400 600" style="filter:saturate(1.15) sepia(.12)"><use href="#photo"/></svg></div>
+      <div class="ph before"><svg viewBox="0 0 400 600"><use href="#photo"/></svg></div>
+      <div class="divider"><i data-pin="2">‹ ›</i></div>
+      <span class="tag" style="left:12px">Trước</span>
+      <span class="tag" style="right:12px">Sau</span>
+    </div>
+    <div class="strip">
+      <div class="th"><svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><use href="#photo2"/></svg></div>
+      <div class="th"><svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><use href="#photo3"/></svg></div>
+      <div class="th on"><svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><use href="#photo"/></svg></div>
+      <div class="th"><svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><use href="#photo4"/></svg></div>
+      <div class="th"><svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><use href="#photo5"/></svg></div>
+      <span class="cnt">12 ảnh</span>
+    </div>
+    <nav class="nav" data-pin="3">
+      <a><svg class="i"><use href="#i-adjust"/></svg>Chuẩn hóa</a>
+      <a><svg class="i"><use href="#i-match"/></svg>Match</a>
+      <a><svg class="i"><use href="#i-preset"/></svg><span class="dot"></span>Preset</a>
+      <a><svg class="i"><use href="#i-skin"/></svg>Màu da</a>
+      <a><svg class="i"><use href="#i-heal"/></svg>Tì vết</a>
+      <a><svg class="i"><use href="#i-body"/></svg>Nắn dáng</a>
+      <a><svg class="i"><use href="#i-erase"/></svg>Xóa vật</a>
+    </nav>
+    <div class="gesture"></div>
+  </div>
+  <ul class="notes">
+    <li><b class="n">1</b><span>Nút So sánh sáng màu cam khi đang bật. Đây là chế độ chia đôi của bản gốc (phím C).</span></li>
+    <li><b class="n">2</b><span>Kéo tay nắm tròn để dời vạch chia. Nhãn Trước / Sau rõ ràng.</span></li>
+    <li><b class="n">3</b><span>Bấm lại mục đang chọn trên thanh dưới thì bảng chỉnh thu xuống, ảnh chiếm gần trọn màn hình. Bấm một mục bất kỳ để mở lại.</span></li>
+  </ul>
+</section>
+
+<!-- ================= 5. Menu ================= -->
+<section class="shot">
+  <h2><em>5</em> Menu ☰ (lệnh ít dùng)</h2>
+  <div class="phone">
+    <div class="sb"><span>9:41</span><span>▴▴ ▮</span></div>
+    <div class="appbar">
+      <button class="ib"><svg class="i"><use href="#i-menu"/></svg></button>
+      <div class="ttl"><b>KIM08123 WS PHOTOWALK.arw</b><small>3 / 12 · RAW</small></div>
+      <button class="ib"><svg class="i"><use href="#i-compare"/></svg></button>
+      <button class="pill"><svg class="i"><use href="#i-export"/></svg>Xuất</button>
+    </div>
+    <div class="viewer"><div class="ph"><svg viewBox="0 0 400 600"><use href="#photo"/></svg></div></div>
+    <div class="scrim"></div>
+    <div class="menu">
+      <div class="grab"></div>
+      <h4>Ảnh</h4>
+      <div class="mi"><svg class="i"><use href="#i-image"/></svg><span>Mở ảnh</span></div>
+      <div class="mi"><svg class="i"><use href="#i-plus"/></svg><span>Thêm ảnh vào danh sách</span></div>
+      <div class="sep"></div>
+      <h4 data-pin="1">Dự án</h4>
+      <div class="mi"><svg class="i"><use href="#i-folder"/></svg><span>Mở dự án</span></div>
+      <div class="mi"><svg class="i"><use href="#i-save"/></svg><span>Lưu dự án</span></div>
+      <div class="sep"></div>
+      <h4>Xuất</h4>
+      <div class="mi"><svg class="i"><use href="#i-batch"/></svg><span>Xuất hàng loạt</span></div>
+      <div class="mi"><svg class="i"><use href="#i-cube"/></svg><span>Lưu look .cube</span></div>
+      <div class="mi"><svg class="i"><use href="#i-quality"/></svg><span>Chất lượng xuất</span><svg class="i" style="color:var(--muted)"><use href="#i-chev-r"/></svg></div>
+      <div class="mi"><svg class="i"><use href="#i-pin"/></svg><span>Nơi lưu</span><small>Pictures/AutoColor</small></div>
+    </div>
+  </div>
+  <ul class="notes">
+    <li><b class="n">1</b><span>Gom 7 nút đang nằm trên thanh trên cùng vào một menu, chia nhóm rõ ràng. Mỗi dòng cao 50 px, dễ bấm. Mỗi dòng bấm thẳng vào nút gốc tương ứng nên hộp thoại và hành vi không đổi.</span></li>
+  </ul>
+</section>
+
+<!-- ================= 6. Chọn nhiều ảnh ================= -->
+<section class="shot">
+  <h2><em>6</em> Chọn nhiều ảnh (giữ lâu trên dải ảnh)</h2>
+  <div class="phone">
+    <div class="sb"><span>9:41</span><span>▴▴ ▮</span></div>
+    <div class="appbar">
+      <button class="ib"><svg class="i"><use href="#i-x"/></svg></button>
+      <div class="ttl"><b>Đã chọn 4 ảnh</b><small>Ảnh đang xem: 3 / 12</small></div>
+      <button class="link" style="padding:10px 10px">Chọn tất cả</button>
+    </div>
+    <div class="viewer"><div class="ph"><svg viewBox="0 0 400 600" style="filter:saturate(1.15) sepia(.12)"><use href="#photo"/></svg></div></div>
+    <div class="strip" data-pin="1">
+      <div class="th"><svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><use href="#photo2"/></svg><span class="ck y"></span></div>
+      <div class="th"><svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><use href="#photo3"/></svg><span class="ck y"></span></div>
+      <div class="th on"><svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><use href="#photo"/></svg><span class="ck"></span></div>
+      <div class="th"><svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><use href="#photo4"/></svg><span class="ck y"></span></div>
+      <div class="th"><svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice"><use href="#photo5"/></svg><span class="ck y"></span></div>
+      <span class="cnt">12 ảnh</span>
+    </div>
+    <div class="selbar" data-pin="2">
+      <div class="hd"><b>Áp cho 4 ảnh đã chọn</b></div>
+      <div class="acts">
+        <div><svg class="i"><use href="#i-copy"/></svg>Sao chép<br>thông số</div>
+        <div><svg class="i"><use href="#i-paste"/></svg>Dán</div>
+        <div><svg class="i"><use href="#i-sync"/></svg>Đồng bộ<br>ảnh đang xem</div>
+        <div class="dn"><svg class="i"><use href="#i-trash"/></svg>Bỏ khỏi<br>danh sách</div>
+      </div>
+    </div>
+    <div class="gesture"></div>
+    <div class="toast">Đã dán thông số cho 4 ảnh <b>Hoàn tác</b></div>
+  </div>
+  <ul class="notes">
+    <li><b class="n">1</b><span>Ô tick trên từng ảnh nhỏ, thay cho Ctrl hoặc Shift + click của bản Windows.</span></li>
+    <li><b class="n">2</b><span>Các nút của thanh dải ảnh gốc (Sao chép, Dán, Đồng bộ, Bỏ) hiện thành 4 nút lớn, chỉ khi đang chọn nhiều ảnh. Nút "Bỏ" màu đỏ vì nó gỡ ảnh khỏi danh sách (không xóa file).</span></li>
+  </ul>
+</section>
+
+</div>
+
+<div class="doc">
+  <div class="card">
+    <h3>Hiện tại khó dùng ở đâu</h3>
+    <table>
+      <tr><th>Vấn đề</th><th>Cách mẫu này sửa</th></tr>
+      <tr><td class="bad">Thanh trên có 9 nút cuộn ngang. "Xuất ảnh" và "So sánh" bị khuất.</td><td>Chỉ để lại So sánh và Xuất. Lệnh còn lại vào menu ☰.</td></tr>
+      <tr><td class="bad">Bảng chỉnh chỉ cao 44% màn hình, histogram chiếm 120 px, phải cuộn qua 7 mục với khoảng 60 thanh trượt.</td><td>Mỗi lần chỉ hiện một mục, chọn từ thanh dưới. Bảng kéo đổi chiều cao được. Histogram thu nhỏ vào đầu bảng.</td></tr>
+      <tr><td class="bad">8 nút nổi xếp thành hàng che phần trên ảnh, biểu tượng ⧉ ⎘ khó hiểu.</td><td>Còn 4 nút ở các góc. Sao chép / dán chuyển sang thanh chọn nhiều ảnh, có chữ đi kèm.</td></tr>
+      <tr><td class="bad">Muốn đổi preset phải sang thẻ "Thư viện", chỉnh cường độ lại phải về thẻ "Chỉnh màu".</td><td>Danh sách preset và cường độ nằm cùng một bảng.</td></tr>
+      <tr><td class="bad">Thanh trượt cao 28 px, nút 34 px, nhỏ hơn mức 48 dp Android khuyên dùng.</td><td>Vùng chạm tối thiểu 44 đến 48 px, tay nắm thanh trượt 20 px.</td></tr>
+      <tr><td class="bad">Màn trống ghi "Kéo ảnh vào đây", không đúng trên điện thoại.</td><td>Hai nút lớn: Mở ảnh và Mở dự án.</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Nguyên tắc thiết kế (tham khảo open-design)</h3>
+    <ul>
+      <li><b>Token theo vai trò</b> (<code>--bg2</code>, <code>--accent</code>, <code>--accentInk</code>…): giữ nguyên bảng màu tối và màu cam của bản gốc. Không dùng màu viết thẳng trong thành phần.</li>
+      <li><b>Nền trung tính quanh ảnh</b> (#0a0a0b) để màu giao diện không làm lệch cảm nhận màu ảnh.</li>
+      <li><b>Độ tương phản:</b> chữ thường ≥ 4,5:1, biểu tượng và chữ lớn ≥ 3:1. Chữ phụ đổi từ #8d8f95 sang #9a9ca2 trên nền #16171a.</li>
+      <li><b>Chuyển động:</b> mở bảng 200 ms, đóng 140 ms, đường cong <code>cubic-bezier(0.23, 1, 0.32, 1)</code>. Không phóng từ scale(0). Tắt chuyển động nếu máy bật "giảm chuyển động".</li>
+      <li><b>Trạng thái rõ ràng:</b> nút đang bật có nền cam nhạt. Mục đang hoạt động có chấm cam. Mọi nút có <code>:focus-visible</code>.</li>
+      <li><b>Vùng ngón cái:</b> thao tác hay dùng ở nửa dưới màn hình. Nút đóng / mở chỉ ở trên.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Cách làm (không đổi chức năng gốc)</h3>
+    <ul>
+      <li>Chỉ sửa <code>assets/mobile/mobile.css</code> và <code>mobile.js</code>. Không sửa <code>index.html</code>, <code>app.mjs</code> hay thuật toán.</li>
+      <li>Di chuyển nguyên các khối DOM của bản gốc (<code>section.card</code>, <code>#libList</code>, <code>#strip</code>) vào khung mới, nên sự kiện đã gắn vẫn còn.</li>
+      <li>Nút mới chỉ gọi nút gốc: <code>#btnCompare</code>, <code>#btnExport</code>, <code>#btnProjOpen</code>, <code>#btnBatch</code>, <code>#btnSaveLut</code>, <code>#btnCopySet</code>, <code>#btnPasteSet</code>, <code>#btnSyncSet</code>, <code>#btnRemoveImgs</code>…</li>
+      <li>Xoay ngang: ảnh bên trái, thanh công cụ thành cột dọc, bảng chỉnh bên phải.</li>
+      <li>Sau khi bạn duyệt: build APK, cài lên máy thử, chụp lại từng màn trên máy thật.</li>
+    </ul>
+  </div>
+</div>
+</div>
+<script>
+// Ghim số chú thích vào góc trên-phải của phần tử có data-pin
+for (const ph of document.querySelectorAll('.phone')) {
+  const pr = ph.getBoundingClientRect();
+  for (const e of ph.querySelectorAll('[data-pin]')) {
+    const r = e.getBoundingClientRect(), p = document.createElement('span');
+    p.className = 'pin'; p.textContent = e.dataset.pin;
+    p.style.left = Math.max(2, Math.min(pr.width - 26, r.right - pr.left - 14)) + 'px';
+    p.style.top = Math.max(28, r.top - pr.top - 9) + 'px';
+    ph.appendChild(p);
+  }
+}
+</script>
+</body>
+</html>

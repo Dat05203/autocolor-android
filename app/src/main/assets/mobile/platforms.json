@@ -1,0 +1,34 @@
+{
+  "_ghichu": "Cỡ ảnh xuất cho từng nền tảng. Sửa file này để cập nhật khi nền tảng đổi quy định (build lại APK). w×h = cắt đúng tỉ lệ rồi thu về đúng cỡ; long = chỉ giới hạn cạnh dài, giữ tỉ lệ. Nguồn: bản AutoColor gốc (Cạnh dài 2048 – Facebook, 1350 – Instagram) và danh sách mẫu xuất của Image Toolbox (github.com/T8RIN/ImageToolbox, Apache-2.0).",
+  "version": "2026-12-01",
+  "platforms": [
+    { "id": "goc", "name": "Gốc", "sizes": [] },
+    { "id": "fb", "name": "Facebook", "sizes": [
+      { "id": "fb-hd", "label": "Bài viết HD · giữ tỉ lệ", "long": 2048 },
+      { "id": "fb-11", "label": "Vuông 1:1", "w": 1080, "h": 1080 },
+      { "id": "fb-ngang", "label": "Ngang 1.91:1", "w": 1200, "h": 630 },
+      { "id": "fb-story", "label": "Story 9:16", "w": 1080, "h": 1920 }
+    ] },
+    { "id": "ig", "name": "Instagram", "sizes": [
+      { "id": "ig-45", "label": "Dọc 4:5", "w": 1080, "h": 1350 },
+      { "id": "ig-34", "label": "Dọc 3:4", "w": 1080, "h": 1440 },
+      { "id": "ig-11", "label": "Vuông 1:1", "w": 1080, "h": 1080 },
+      { "id": "ig-ngang", "label": "Ngang 1.91:1", "w": 1080, "h": 566 },
+      { "id": "ig-story", "label": "Story / Reels 9:16", "w": 1080, "h": 1920 }
+    ] },
+    { "id": "tiktok", "name": "TikTok", "sizes": [
+      { "id": "tt-doc", "label": "Dọc 9:16", "w": 1080, "h": 1920 },
+      { "id": "tt-ngang", "label": "Ngang 1.91:1", "w": 1200, "h": 628 }
+    ] },
+    { "id": "threads", "name": "Threads", "sizes": [
+      { "id": "th-34", "label": "Dọc 3:4", "w": 1080, "h": 1440 },
+      { "id": "th-11", "label": "Vuông 1:1", "w": 1080, "h": 1080 },
+      { "id": "th-ngang", "label": "Ngang 1.91:1", "w": 1080, "h": 566 }
+    ] },
+    { "id": "x", "name": "X", "sizes": [
+      { "id": "x-ngang", "label": "Ngang 16:9", "w": 1600, "h": 900 },
+      { "id": "x-45", "label": "Dọc 4:5", "w": 1080, "h": 1350 },
+      { "id": "x-11", "label": "Vuông 1:1", "w": 1080, "h": 1080 }
+    ] }
+  ]
+}
