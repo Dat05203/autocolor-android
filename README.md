@@ -2,7 +2,7 @@
 
 Bản chuyển AutoColor 1.0.28 sang Android, dùng riêng trên máy của bạn.
 
-- **Phiên bản hiện tại:** `1.0.28-mobile.4`. Xem [CHANGELOG.md](CHANGELOG.md).
+- **Phiên bản hiện tại:** `1.0.28-mobile.5`. Xem [CHANGELOG.md](CHANGELOG.md).
 - **Quyền sở hữu, giấy phép:** xem [NOTICE.md](NOTICE.md). Repo không chứa tài nguyên của AutoColor gốc.
 - **Yêu cầu:**
   - Android 10 trở lên, máy arm64.
@@ -108,6 +108,12 @@ Thay đổi:
     - Ảnh được chép vào bộ nhớ đệm của app (`cache/inbox`, tự xóa sau 6 giờ), rồi nạp vào dải ảnh như khi bấm "Mở ảnh".
     - Ảnh trùng tên và dung lượng với ảnh đã có thì bỏ qua.
     - Nếu đang hiện hộp "Khôi phục phiên", app đợi bạn trả lời xong mới nạp.
+
+- **Gợi ý sửa ảnh** (nút "N gợi ý" trên ảnh, hoặc "Gợi ý sửa" ở mục Chuẩn hóa)
+  - Đo ảnh đang hiển thị và phát hiện: thiếu sáng, cảnh đêm, cháy sáng, trời cháy hoặc nhạt, ngược sáng, vùng tối bệt, sương mờ, ám màu, màu nhạt, tương phản gắt.
+  - Mỗi thẻ ghi lý do bằng số đo và mức chỉnh cụ thể. Áp 1 chạm qua đúng các thanh trượt gốc, nên Hoàn tác vẫn dùng được.
+  - Có mức Nhẹ / Vừa / Mạnh, và "Áp tất cả" gộp thành 1 bước.
+  - Nhận loại cảnh (chân dung dùng nhận diện mặt ML Kit) để gợi ý bộ preset hợp cảnh.
 
 ## Build lần đầu
 

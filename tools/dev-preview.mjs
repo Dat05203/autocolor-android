@@ -18,7 +18,7 @@ function inject(html) {
   html = html.replace('<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">');
   const tag = '<link rel="stylesheet" href="style.css">';
-  return html.replace(tag, tag + '\n<link rel="stylesheet" href="/mobile/mobile.css">\n<script src="/mobile/mobile.js"></script>\n<script src="/mobile/export-ui.js"></script>');
+  return html.replace(tag, tag + '\n<link rel="stylesheet" href="/mobile/mobile.css">\n<script src="/mobile/mobile.js"></script>\n<script src="/mobile/export-ui.js"></script>\n<script src="/mobile/ai-suggest.js"></script>');
 }
 const json = (res, code, v) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(v)); };
 

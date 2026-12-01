@@ -10,6 +10,31 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây.
 
 ## [Chưa phát hành]
 
+## [1.0.28-mobile.5] - 2026-12-01: Gợi ý sửa ảnh tự động
+
+### Thêm
+- **Gợi ý sửa ảnh** (`mobile/ai-suggest.js`): đo ảnh đang hiển thị rồi đưa ra các thẻ gợi ý, mỗi thẻ kèm lý do bằng số đo và mức chỉnh cụ thể. Các lỗi phát hiện được:
+  - Thiếu sáng, cảnh đêm.
+  - Vùng sáng bị cháy.
+  - Bầu trời cháy / bệt trắng, bầu trời nhạt.
+  - Ngược sáng, vùng tối bệt đen.
+  - Sương mờ / ảnh đục.
+  - Ám màu, màu nhạt, tương phản gắt.
+  - Với RAW chưa chuẩn hóa: gợi ý chạy "Tự động" của bản gốc trước.
+- **Cách áp gợi ý:**
+  - Áp 1 chạm qua đúng các thanh trượt của bảng "Chỉnh" gốc (gồm Trộn màu theo dải). Mỗi lần áp là 1 bước Hoàn tác của bản gốc.
+  - Mức áp: Nhẹ / Vừa / Mạnh.
+  - "Áp tất cả" gộp thành 1 bước; mỗi thanh lấy mức mạnh nhất thay vì cộng dồn.
+  - Bỏ từng gợi ý đã áp.
+- **Nhận diện loại cảnh:** chân dung (dùng nhận diện mặt ML Kit có sẵn), phong cảnh, cảnh đêm, đời thường. Mỗi loại kèm gợi ý bộ preset hợp cảnh (Nắng Thơ, Kỷ Yếu, Cưới, Du Lịch, Cinema, Street…); chạm để mở đúng bộ trong thư viện.
+- **Chỗ mở gợi ý:**
+  - Nút "N gợi ý" trên ảnh, tự cập nhật khi đổi ảnh.
+  - Nút "Gợi ý sửa" ở đầu mục Chuẩn hóa.
+
+### Ghi chú
+- Phần phát hiện là phép đo trên ảnh (phân bố sáng tối, kênh tối, vùng trời phía trên, so sánh giữa ảnh với viền, phân tích cảnh của `scene.mjs` gốc). Không thêm model AI mới, không dùng model hay mã của app khác.
+- Ý tưởng chia nhóm lỗi tham khảo cách các app chỉnh ảnh điện thoại phổ biến trình bày tính năng "tối ưu thông minh".
+
 ## [1.0.28-mobile.4] - 2026-12-01: Xuất cho mạng xã hội
 
 ### Thêm
@@ -87,5 +112,6 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây.
   - Xóa vật thể (LaMa), nắn dáng, nhận diện mặt trên ảnh có người.
   - Watermark bằng logo PNG, lật ngang khi xuất, xuất TIFF có cắt khung.
 
-[Chưa phát hành]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.4...HEAD
+[Chưa phát hành]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.5...HEAD
+[1.0.28-mobile.5]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.4...v1.0.28-mobile.5
 [1.0.28-mobile.4]: https://github.com/Dat05203/autocolor-android/releases/tag/v1.0.28-mobile.4

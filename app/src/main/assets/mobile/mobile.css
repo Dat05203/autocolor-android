@@ -307,6 +307,27 @@ body.m-crop .m-cropbar { display: block; }
 .m-xsheet .m-menu .m-x-acts button svg.m-i { width: 18px; height: 18px; color: inherit; }
 body.m-ui .toast .m-t-info { color: var(--muted); }
 body.m-ui .toast .m-t-share { margin-left: 6px; font-weight: 600; font-size: 13px; }
+/* ===================== Gợi ý sửa ảnh (ai-suggest.js) ===================== */
+.m-ai-chip { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 6; height: 38px; padding: 0 14px 0 10px; border-radius: 19px;
+  display: inline-flex; align-items: center; gap: 6px; border: 1px solid #f0a04b66; background: var(--glass); color: var(--accent2); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.m-ai-chip[hidden], body.m-crop .m-ai-chip, body.m-full .m-ai-chip { display: none; }
+.m-ai-chip svg.m-i { width: 18px; height: 18px; }
+.m-ai-chip b { font-weight: 800; }
+body.m-ui .m-ai-link { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; margin-right: 6px; }
+body.m-ui .m-ai-link svg.m-i { width: 16px; height: 16px; }
+.m-x-body h3 svg.m-i { width: 20px; height: 20px; color: var(--accent); vertical-align: -3px; }
+.m-ai-card { border: 1px solid var(--line2); border-radius: 14px; padding: 10px 12px; margin-top: 8px; background: var(--bg3); }
+.m-ai-card.done { border-color: #f0a04b66; background: var(--accentSoft); }
+.m-ai-t { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14.5px; }
+.m-ai-t small { color: var(--accent2); font-size: 12px; font-weight: 600; }
+.m-ai-card p { margin: 4px 0 6px; font-size: 12.5px; color: #c9c6c0; line-height: 1.45; }
+.m-ai-d { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.m-ai-d span { font-size: 11.5px; padding: 2px 8px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); color: #d5d2cc; font-variant-numeric: tabular-nums; }
+.m-ai-acts { display: flex; justify-content: flex-end; }
+.m-xsheet .m-menu .m-ai-acts button { height: 36px; padding: 0 16px; border-radius: 18px; border: 1px solid var(--line2); background: var(--bg2); color: var(--text); font-weight: 600; font-size: 13px; }
+.m-xsheet .m-menu .m-ai-acts button.pri { background: var(--accent); border-color: var(--accent); color: var(--accentInk); }
+.m-xsheet .m-menu .m-x-acts button:disabled { opacity: .4; }
+
 /* Khi bảng xuất / watermark mở: khung xem vẫn thấy phía trên để xem trước khung cắt + watermark */
 .m-xsheet .m-scrim { background: #0000004d; }
 .m-xsheet .m-menu { max-height: 66vh; }
