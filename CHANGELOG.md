@@ -86,3 +86,6 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây.
 - Chưa thử trên máy thật:
   - Xóa vật thể (LaMa), nắn dáng, nhận diện mặt trên ảnh có người.
   - Watermark bằng logo PNG, lật ngang khi xuất, xuất TIFF có cắt khung.
+
+[Chưa phát hành]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.4...HEAD
+[1.0.28-mobile.4]: https://github.com/Dat05203/autocolor-android/releases/tag/v1.0.28-mobile.4
