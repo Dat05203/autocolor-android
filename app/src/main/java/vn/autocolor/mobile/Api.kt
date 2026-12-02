@@ -58,6 +58,8 @@ class Api(private val ctx: Context, private val paths: AppPaths, private val hos
                 h.share(uris)
                 res.json(200, JSONObject().put("ok", true))
             }
+            p == "/api/recipes" -> recipeList(res)
+            p == "/api/recipe" -> recipe(req, res)
             p == "/api/inbox" -> { // ảnh nhận từ app khác (Chia sẻ → AutoColor / Mở bằng) chờ nạp vào dải ảnh
                 val out = JSONArray()
                 for (f in Inbox.take()) out.put(JSONObject().put("name", f.name).put("path", f.path).put("mime", f.mime).put("modified", f.modified))
@@ -223,6 +225,41 @@ class Api(private val ctx: Context, private val paths: AppPaths, private val hos
         res.json(200, data)
     }
 
+    // ---------------- "Công thức" (thêm cho điện thoại) ----------------
+    // Mỗi công thức là 1 file JSON trong files/Cong thuc: { id, name, created, kind, thumb, summary, settings, ref }.
+    private fun recipeFile(id: String?): File? = id?.takeIf { RECIPE_ID.matches(it) }?.let { File(paths.recipes, "$it.json") }
+
+    private fun recipeList(res: Response) {
+        val out = JSONArray()
+        val files = paths.recipes.listFiles { f -> f.name.endsWith(".json") }?.sortedByDescending { it.lastModified() } ?: emptyList()
+        for (f in files) runCatching {
+            val j = JSONObject(f.readText())
+            j.remove("settings"); j.remove("ref") // danh sách chỉ cần tên, ảnh nhỏ, tóm tắt
+            out.put(j)
+        }.onFailure { AppLog.log("công thức hỏng ${f.name}: ${it.message}") }
+        res.json(200, out)
+    }
+
+    private fun recipe(req: Request, res: Response) {
+        val f = recipeFile(req.param("id"))
+        when {
+            req.method == "POST" && req.param("delete") == "1" -> {
+                if (f == null) return res.json(400, JSONObject().put("error", "id không hợp lệ"))
+                f.delete(); res.json(200, JSONObject().put("ok", true))
+            }
+            req.method == "POST" -> {
+                val text = String(req.readBytes(8L shl 20), Charsets.UTF_8)
+                val j = try { JSONObject(text) } catch (e: Exception) { return res.json(400, JSONObject().put("error", "JSON không hợp lệ")) }
+                val file = recipeFile(j.optString("id")) ?: return res.json(400, JSONObject().put("error", "id không hợp lệ"))
+                val tmp = File(file.path + ".tmp")
+                tmp.writeText(text); if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) } // ghi trọn rồi mới thay
+                res.json(200, JSONObject().put("ok", true))
+            }
+            f == null || !f.isFile -> res.json(404, JSONObject().put("error", "không có công thức"))
+            else -> res.bytes(200, MIME.getValue(".json"), f.readBytes())
+        }
+    }
+
     // ---------------- Đọc ảnh gốc theo đường dẫn ----------------
     private fun serveFile(req: Request, res: Response) {
         val f = req.param("path") ?: ""
@@ -250,6 +287,12 @@ class Api(private val ctx: Context, private val paths: AppPaths, private val hos
         // bộ xuất: lớp bọc cho điện thoại (cắt khung, cỡ nền tảng, watermark…) → bản gốc nằm ở /js/exporter.orig.mjs
         if (rel == "/js/exporter.mjs") return serveAsset(res, "mobile/exporter.mjs")
         if (rel == "/js/exporter.orig.mjs") return serveAsset(res, "public/js/exporter.mjs")
+        // app.mjs gốc + đoạn cầu nối (mobile/app-bridge.js) nối vào cuối: đưa ra các hàm lưu / áp thông số cho "Công thức"
+        if (rel == "/js/app.mjs") {
+            val src = ctx.assets.open("public/js/app.mjs").use { String(it.readBytes(), Charsets.UTF_8) }
+            val bridge = ctx.assets.open("mobile/app-bridge.js").use { String(it.readBytes(), Charsets.UTF_8) }
+            return res.bytes(200, MIME.getValue(".mjs"), (src + "\n" + bridge).toByteArray(Charsets.UTF_8))
+        }
         if (rel == "/index.html") {
             val html = ctx.assets.open("public/index.html").use { String(it.readBytes(), Charsets.UTF_8) }
             return res.bytes(200, MIME.getValue(".html"), MobileShell.inject(html).toByteArray(Charsets.UTF_8))
@@ -274,6 +317,7 @@ class Api(private val ctx: Context, private val paths: AppPaths, private val hos
     companion object {
         private const val AUTOSAVE_KEY = "__autosave"
         private const val AUTOSAVE = "_tu-dong-luu.json"
+        private val RECIPE_ID = Regex("^[a-z0-9-]{1,40}$")
         private val IMAGE_FILE = Regex("\\.(jpe?g|png|webp|bmp|gif|avif|tiff?|heic|heif|hif|3fr|ari|arw|bay|cap|cr2|cr3|crw|dcr|dcs|dng|drf|eip|erf|fff|gpr|iiq|k25|kdc|mdc|mef|mos|mrw|nef|nrw|orf|ori|pef|ptx|pxn|raf|raw|rw2|rwl|rwz|sr2|srf|srw|sti|x3f)$", RegexOption.IGNORE_CASE)
         private val MIME = mapOf(
             ".html" to "text/html; charset=utf-8", ".js" to "text/javascript; charset=utf-8", ".mjs" to "text/javascript; charset=utf-8",
@@ -303,7 +347,7 @@ object MobileShell {
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover\">"
         )
         val tag = "<link rel=\"stylesheet\" href=\"style.css\">"
-        val add = "$tag\n<link rel=\"stylesheet\" href=\"/mobile/mobile.css\">\n<script src=\"/mobile/mobile.js\"></script>\n<script src=\"/mobile/export-ui.js\"></script>\n<script src=\"/mobile/ai-suggest.js\"></script>"
+        val add = "$tag\n<link rel=\"stylesheet\" href=\"/mobile/mobile.css\">\n<script src=\"/mobile/mobile.js\"></script>\n<script src=\"/mobile/export-ui.js\"></script>\n<script src=\"/mobile/ai-suggest.js\"></script>\n<script src=\"/mobile/recipes.js\"></script>"
         h = if (h.contains(tag)) h.replace(tag, add) else h.replace("</head>", "$add\n</head>")
         return h
     }
