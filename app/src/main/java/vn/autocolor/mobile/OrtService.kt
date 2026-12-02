@@ -27,6 +27,22 @@ class OrtService(private val ctx: Context) {
     // 4 luồng: đủ nhanh trên máy 8 nhân (2 nhân lớn + 6 nhỏ) mà không nhân đôi bộ nhớ tạm mỗi luồng
     val threads = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)
 
+    // Model không dùng 45 giây thì nhả RAM (LaMa giữ ~500 MB) – nạp lại từ bản đã tối ưu khi cần
+    private val idle = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "ort-idle").apply { isDaemon = true } }
+    private val lastUse = HashMap<String, Long>()
+    private fun touch(asset: String) {
+        synchronized(this) { lastUse[asset] = System.currentTimeMillis() }
+        idle.schedule({
+            synchronized(this) {
+                val t = lastUse[asset] ?: return@synchronized
+                if (System.currentTimeMillis() - t >= IDLE_MS - 100 && sessions.containsKey(asset)) {
+                    release(asset); lastUse.remove(asset); AppLog.log("ORT: nhả $asset (không dùng ${IDLE_MS / 1000} giây)")
+                }
+            }
+        }, IDLE_MS, java.util.concurrent.TimeUnit.MILLISECONDS)
+    }
+    private companion object { const val IDLE_MS = 45_000L }
+
     /** Đường dẫn web của trang → tài nguyên trong APK. Chỉ cho phép các model đã biết. */
     fun assetFor(url: String): String? = when {
         url.startsWith("/models/") && url.endsWith(".onnx") -> "models/" + url.substringAfterLast('/')
@@ -83,6 +99,7 @@ class OrtService(private val ctx: Context) {
 
     fun info(asset: String): JSONObject {
         val s = session(asset)
+        touch(asset)
         return JSONObject().put("inputNames", JSONArray(s.inputNames.toList())).put("outputNames", JSONArray(s.outputNames.toList())).put("threads", threads)
     }
 
@@ -109,8 +126,10 @@ class OrtService(private val ctx: Context) {
                 }
             }
             val t0 = System.currentTimeMillis()
+            touch(asset)
             s.run(inputs).use { res ->
                 AppLog.log("ORT: chạy $asset ${System.currentTimeMillis() - t0} ms")
+                touch(asset)
                 val metas = JSONArray(); val datas = ArrayList<ByteArray>(); var off = 0
                 for ((name, v) in res) {
                     val t = v as OnnxTensor
