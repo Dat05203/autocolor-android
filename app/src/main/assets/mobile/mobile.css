@@ -328,6 +328,25 @@ body.m-ui .m-ai-link svg.m-i { width: 16px; height: 16px; }
 .m-xsheet .m-menu .m-ai-acts button.pri { background: var(--accent); border-color: var(--accent); color: var(--accentInk); }
 .m-xsheet .m-menu .m-x-acts button:disabled { opacity: .4; }
 
+/* ===================== Công thức (recipes.js) ===================== */
+.m-rc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.m-rc { border: 1px solid var(--line2); border-radius: 14px; background: var(--bg3); overflow: hidden; display: flex; flex-direction: column; }
+.m-xsheet .m-menu .m-rc-img { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; background: #0a0a0b; border-radius: 0; }
+.m-rc-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.m-rc-hint { position: absolute; left: 6px; top: 6px; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--accent); color: var(--accentInk); }
+.m-rc-name { font-size: 13.5px; font-weight: 650; padding: 8px 10px 2px; line-height: 1.3; }
+.m-rc-sum { font-size: 11.5px; color: var(--muted); padding: 0 10px; line-height: 1.35; flex: 1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.m-rc-row { display: flex; justify-content: space-between; padding: 4px 4px 6px; }
+.m-xsheet .m-menu .m-rc-row button { height: 34px; padding: 0 8px; color: var(--accent); font-size: 12.5px; font-weight: 600; background: none; border: 0; }
+.m-xsheet .m-menu .m-rc-row button.dn { color: #ff8a7a; }
+.m-rc-in { height: 36px; margin: 0; font-size: 14px; }
+.m-rc-save { display: flex; gap: 12px; align-items: center; margin: 10px 0 4px; }
+.m-rc-save img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; flex: none; background: #0a0a0b; }
+.m-rc-save b { font-size: 14px; }
+.m-rc-save p { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.m-sel-acts { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.m-sel-acts button { font-size: 11px; }
+
 /* Khi bảng xuất / watermark mở: khung xem vẫn thấy phía trên để xem trước khung cắt + watermark */
 .m-xsheet .m-scrim { background: #0000004d; }
 .m-xsheet .m-menu { max-height: 66vh; }
