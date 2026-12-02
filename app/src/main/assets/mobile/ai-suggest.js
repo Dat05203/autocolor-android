@@ -210,6 +210,7 @@
     sheet.querySelector('.m-x-body').innerHTML = '<p class="m-x-note">Đang phân tích ảnh…</p>';
     await new Promise((r) => setTimeout(r, 60));
     await analyze(); render();
+    if (window.ACM_RECIPES) window.ACM_RECIPES.load().then(() => { if (!sheet.hidden) render(); }); // công thức hợp cảnh
   }
   function closeSheet() { if (sheet && !sheet.hidden) { sheet.hidden = true; cls('m-aiopen', false); } }
   function render() {
@@ -231,6 +232,8 @@
           ${c.d ? `<div class="m-ai-d">${Object.entries(c.d).filter(([, v]) => +v).map(([k, v]) => `<span>${esc(label(k))} ${+v > 0 ? '+' : ''}${v}</span>`).join('')}</div>` : ''}
           <div class="m-ai-acts">${c.done ? `<button type="button" data-undo="${c.id}">Bỏ</button>` : `<button type="button" class="pri" data-apply="${c.id}">${c.action ? 'Chạy' : 'Áp dụng'}</button>`}</div>
         </div>`).join('') : '<p class="m-x-note">Độ sáng, màu và tương phản đang cân đối. Có thể thử một bộ preset hợp với cảnh bên dưới.</p>'}
+      ${(() => { const rs = (window.ACM_RECIPES?.list || []).filter((r) => r.kind === last.kind); return rs.length ? `<h4>Công thức của bạn hợp cảnh này</h4>
+      <div class="m-chips2">${rs.slice(0, 6).map((r) => `<button type="button" data-recipe="${esc(r.id)}">${esc(r.name)}</button>`).join('')}</div>` : ''; })()}
       <h4>Bộ preset hợp cảnh này</h4>
       <div class="m-chips2">${K.groups.map((g) => `<button type="button" data-grp="${g}">${esc(GROUP_VI[g] || g)}</button>`).join('')}</div>
       <p class="m-x-note">Các gợi ý được tính từ ảnh đang hiển thị (sau các chỉnh hiện tại) và được cộng vào bảng <b>Chỉnh</b>. Mỗi lần áp là 1 bước Hoàn tác.</p>`;
@@ -282,6 +285,7 @@
       if (b.dataset.apply) { apply(b.dataset.apply); rerender(); return; }
       if (b.dataset.undo) { undo(b.dataset.undo); rerender(); return; }
       if (b.dataset.grp) { closeSheet(); openPresetGroup(b.dataset.grp); return; }
+      if (b.dataset.recipe) { closeSheet(); window.ACM_RECIPES?.openApply(b.dataset.recipe); return; }
       if (b.dataset.act === 'again') { sheet.querySelector('.m-x-body').innerHTML = '<p class="m-x-note">Đang phân tích ảnh…</p>'; rerender(); return; }
       if (b.dataset.act === 'all') { applyAll(); rerender(); }
     });

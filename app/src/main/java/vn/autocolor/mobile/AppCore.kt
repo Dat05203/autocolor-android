@@ -15,10 +15,11 @@ class AppPaths(ctx: Context) {
     val presets = File(root, "presets")            // "Preset BST1" + "Thu vien preset" (giải nén từ APK)
     val myLuts = File(root, "LUT cua toi")         // preset / LUT người dùng thêm
     val projects = File(root, "Du an")             // dự án JSON
+    val recipes = File(root, "Cong thuc")          // "Công thức" (thêm cho điện thoại): thông số đã lưu để áp cho ảnh khác
     val tmp = File(ctx.cacheDir, "autocolor-tmp")  // file tạm khi giải mã RAW (đường dẫn ASCII)
     val log = File(root, "autocolor.log")
 
-    init { listOf(myLuts, projects, tmp).forEach { it.mkdirs() } }
+    init { listOf(myLuts, projects, recipes, tmp).forEach { it.mkdirs() } }
 }
 
 /** Nhật ký giống autocolor.log của bản Windows (ghi nối tiếp, quá 1 MB thì giữ phần cuối). */

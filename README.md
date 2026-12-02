@@ -2,7 +2,7 @@
 
 Bản chuyển AutoColor 1.0.28 sang Android, dùng riêng trên máy của bạn.
 
-- **Phiên bản hiện tại:** `1.0.28-mobile.5`. Xem [CHANGELOG.md](CHANGELOG.md).
+- **Phiên bản hiện tại:** `1.0.28-mobile.6`. Xem [CHANGELOG.md](CHANGELOG.md).
 - **Quyền sở hữu, giấy phép:** xem [NOTICE.md](NOTICE.md). Repo không chứa tài nguyên của AutoColor gốc.
 - **Yêu cầu:**
   - Android 10 trở lên, máy arm64.
@@ -108,6 +108,12 @@ Thay đổi:
     - Ảnh được chép vào bộ nhớ đệm của app (`cache/inbox`, tự xóa sau 6 giờ), rồi nạp vào dải ảnh như khi bấm "Mở ảnh".
     - Ảnh trùng tên và dung lượng với ảnh đã có thì bỏ qua.
     - Nếu đang hiện hộp "Khôi phục phiên", app đợi bạn trả lời xong mới nạp.
+
+- **Công thức** (menu ☰ → Công thức; nút "Áp công thức" khi chọn nhiều ảnh)
+  - Lưu toàn bộ chỉnh của ảnh đang xem thành mẫu có tên: Chuẩn hóa, Match và ảnh mẫu, Preset, bảng Chỉnh, Màu da, Xóa khuyết điểm, Nắn dáng.
+  - Áp 1 chạm cho ảnh đang xem / ảnh đã chọn / cả dải ảnh, giống "Dán thông số" của bản gốc.
+  - Lưu trong `files/Cong thuc` của app. Mục Gợi ý sửa ảnh đề xuất công thức hợp cảnh.
+  - Cách làm: máy chủ nối `mobile/app-bridge.js` vào cuối `/js/app.mjs` khi phục vụ, để dùng lại các hàm lưu / áp thông số của bản gốc. File gốc không đổi.
 
 - **Gợi ý sửa ảnh** (nút "N gợi ý" trên ảnh, hoặc "Gợi ý sửa" ở mục Chuẩn hóa)
   - Đo ảnh đang hiển thị và phát hiện: thiếu sáng, cảnh đêm, cháy sáng, trời cháy hoặc nhạt, ngược sáng, vùng tối bệt, sương mờ, ám màu, màu nhạt, tương phản gắt.

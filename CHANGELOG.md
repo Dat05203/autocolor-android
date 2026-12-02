@@ -10,6 +10,27 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây.
 
 ## [Chưa phát hành]
 
+## [1.0.28-mobile.6] - 2026-12-02: Công thức
+
+### Thêm
+- **Công thức** (`mobile/recipes.js`): lưu toàn bộ chỉnh của ảnh đang xem thành mẫu có tên, kèm ảnh nhỏ, tóm tắt và loại cảnh.
+  - Lưu: Chuẩn hóa, Match màu và ảnh mẫu, Preset và cường độ, bảng Chỉnh, Màu da, Xóa khuyết điểm (tự động), Nắn dáng (thanh chung).
+  - Không lưu phần chỉ đúng với ảnh nguồn: nét tô tay, điểm chấm da, vật đã xóa, nắn tay từng người, khung cắt.
+  - Áp 1 chạm cho ảnh đang xem / ảnh đã chọn / cả dải ảnh. Mặc định giữ Chuẩn hóa riêng của từng ảnh.
+  - Đổi tên, xóa (chạm 2 lần để xác nhận).
+  - Công thức hợp loại cảnh của ảnh đang xem được xếp lên đầu.
+- **Chỗ mở Công thức:**
+  - Menu ☰ → "Công thức của tôi", "Lưu ảnh này thành công thức".
+  - Nút "Áp công thức" trên thanh chọn nhiều ảnh.
+  - Mục "Công thức của bạn hợp cảnh này" trong bảng Gợi ý sửa ảnh.
+- **API:** `GET /api/recipes`, `GET|POST /api/recipe` (lưu `files/Cong thuc/<id>.json`, ghi vào file tạm rồi mới thay).
+
+### Thay đổi
+- Máy chủ nối `mobile/app-bridge.js` vào cuối `/js/app.mjs` khi phục vụ; file gốc trong APK không đổi. Đoạn này đưa ra `window.__acBridge`, gồm các hàm sẵn có của bản gốc:
+  - `snapshotSettings`, `presetRef` / `presetFromRef`, `refPng` / `refFromSaved`, `applyToAssets`.
+  - Nhờ vậy Công thức lưu và áp đúng như "Lưu dự án" / "Dán thông số" của bản gốc. Preset được nhớ theo tên và nhóm, không theo số thứ tự.
+- Thanh chọn nhiều ảnh có 5 nút.
+
 ## [1.0.28-mobile.5] - 2026-12-01: Gợi ý sửa ảnh tự động
 
 ### Thêm
@@ -112,6 +133,7 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây.
   - Xóa vật thể (LaMa), nắn dáng, nhận diện mặt trên ảnh có người.
   - Watermark bằng logo PNG, lật ngang khi xuất, xuất TIFF có cắt khung.
 
-[Chưa phát hành]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.5...HEAD
+[Chưa phát hành]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.6...HEAD
+[1.0.28-mobile.6]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.5...v1.0.28-mobile.6
 [1.0.28-mobile.5]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.4...v1.0.28-mobile.5
 [1.0.28-mobile.4]: https://github.com/Dat05203/autocolor-android/releases/tag/v1.0.28-mobile.4
