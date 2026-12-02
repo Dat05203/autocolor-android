@@ -328,6 +328,23 @@ body.m-ui .m-ai-link svg.m-i { width: 16px; height: 16px; }
 .m-xsheet .m-menu .m-ai-acts button.pri { background: var(--accent); border-color: var(--accent); color: var(--accentInk); }
 .m-xsheet .m-menu .m-x-acts button:disabled { opacity: .4; }
 
+/* ===================== Preset yêu thích / gần đây (presets-fav.js) ===================== */
+body.m-ui .tile .m-fav { position: absolute; right: 3px; top: 3px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 15px;
+  font-size: 16px; line-height: 1; color: #ffffffb3; background: #0000008c; text-shadow: 0 1px 2px #000; }
+body.m-ui .tile .m-fav.on { color: var(--accent2); }
+.m-favsec { margin: 2px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.m-favsec[hidden] { display: none; }
+.m-fav-h { font-size: 13px; font-weight: 650; color: var(--text); padding: 8px 4px 6px; }
+.m-fav-h small { color: var(--muted); font-weight: 500; }
+.m-fav-row { display: flex; gap: 6px; overflow-x: auto; padding: 0 2px 4px; scrollbar-width: none; }
+.m-fav-row::-webkit-scrollbar { display: none; }
+.m-fav-chip { flex: none; max-width: 160px; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 12px; border-radius: 12px;
+  border: 1px solid var(--line2); background: var(--bg3); color: var(--text); text-align: left; }
+.m-fav-chip b { font-size: 13px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-fav-chip small { font-size: 11px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-fav-chip.on { border-color: var(--accent); background: var(--accentSoft); }
+.m-fav-empty { font-size: 12px; color: var(--muted); padding: 0 4px 4px; }
+
 /* ===================== Công thức (recipes.js) ===================== */
 .m-rc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
 .m-rc { border: 1px solid var(--line2); border-radius: 14px; background: var(--bg3); overflow: hidden; display: flex; flex-direction: column; }
