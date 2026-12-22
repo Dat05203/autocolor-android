@@ -10,6 +10,10 @@ window.__acBridge = Object.freeze({
   imageName: () => (state.img ? state.img.name : ''),
   assets: () => assets.map((a) => ({ id: a.id, name: a.name, current: a === currentAsset, selected: selected.has(a.id), edited: !!a.edited, missing: !!a.missing })),
   summary: (s) => settingsSummary(s, true),
+  // Thư viện preset (cho ★ yêu thích / gần đây): chỉ thông tin nhận diện, nhớ theo nhóm + tên (id đổi khi thêm preset)
+  library: () => library.map((x) => ({ id: x.id, name: x.name, group: x.group, section: x.section, kind: x.kind })),
+  currentPreset: () => (state.preset ? { id: state.preset.id, name: state.preset.name } : null),
+  selectPreset: (id) => selectPreset(id),
   // Thông số của ảnh đang xem, dạng lưu được (như trong file dự án)
   snapshot() {
     if (!state.img) return null;

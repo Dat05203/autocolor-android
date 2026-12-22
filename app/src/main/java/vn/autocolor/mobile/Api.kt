@@ -347,7 +347,7 @@ object MobileShell {
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover\">"
         )
         val tag = "<link rel=\"stylesheet\" href=\"style.css\">"
-        val add = "$tag\n<link rel=\"stylesheet\" href=\"/mobile/mobile.css\">\n<script src=\"/mobile/mobile.js\"></script>\n<script src=\"/mobile/export-ui.js\"></script>\n<script src=\"/mobile/ai-suggest.js\"></script>\n<script src=\"/mobile/recipes.js\"></script>"
+        val add = "$tag\n<link rel=\"stylesheet\" href=\"/mobile/mobile.css\">\n<script src=\"/mobile/mobile.js\"></script>\n<script src=\"/mobile/export-ui.js\"></script>\n<script src=\"/mobile/ai-suggest.js\"></script>\n<script src=\"/mobile/recipes.js\"></script>\n<script src=\"/mobile/presets-fav.js\"></script>"
         h = if (h.contains(tag)) h.replace(tag, add) else h.replace("</head>", "$add\n</head>")
         return h
     }
