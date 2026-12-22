@@ -36,10 +36,14 @@ class ProjectStore(private val ctx: Context, private val dir: File) {
     /** "primary:DCIM/AutoColor" → "Bộ nhớ trong/DCIM/AutoColor" */
     val label: String? get() = tree?.let {
         val id = DocumentsContract.getTreeDocumentId(it)
-        if (id.startsWith("primary:")) "Bộ nhớ trong/" + id.substringAfter(':') else id.replace(":", "/")
+        when {
+            id == "downloads" -> "Bộ nhớ trong/Download" // chọn qua mục Downloads của trình chọn thư mục
+            id.startsWith("primary:") -> "Bộ nhớ trong/" + id.substringAfter(':')
+            else -> id.replace(":", "/")
+        }
     }
 
-    @Synchronized fun reachable(): Boolean = tree == null || runCatching { scan().size >= 0 }.getOrDefault(false)
+    @Synchronized fun reachable(): Boolean = tree == null || runCatching { docs = null; scan(); true }.getOrDefault(false)
 
     /** Dùng thư mục vừa chọn: chép các dự án đang có trong app sang (không đè file trùng tên). Trả số file đã chép. */
     @Synchronized
@@ -80,6 +84,7 @@ class ProjectStore(private val ctx: Context, private val dir: File) {
         val out = HashMap<String, Item>()
         for (f in internal()) out[f.name] = Item(f.name, f.lastModified(), f.length())
         if (tree != null) runCatching {
+            docs = null // file có thể vừa bị thêm / xóa bằng app khác
             for ((n, d) in scan()) if (n.endsWith(".json") && (out[n]?.mtime ?: 0) <= d.mtime) out[n] = Item(n, d.mtime, d.size)
         }.onFailure { AppLog.log("nơi lưu phiên: không đọc được thư mục: ${it.message}") }
         return out.values.sortedByDescending { it.mtime }

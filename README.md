@@ -2,7 +2,7 @@
 
 Bản chuyển AutoColor 1.0.28 sang Android, dùng riêng trên máy của bạn.
 
-- **Phiên bản hiện tại:** `1.0.28-mobile.7`. Xem [CHANGELOG.md](CHANGELOG.md).
+- **Phiên bản hiện tại:** `1.0.28-mobile.8`. Xem [CHANGELOG.md](CHANGELOG.md).
 - **Quyền sở hữu, giấy phép:** xem [NOTICE.md](NOTICE.md). Repo không chứa tài nguyên của AutoColor gốc.
 - **Yêu cầu:**
   - Android 10 trở lên, máy arm64.
