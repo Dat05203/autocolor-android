@@ -88,4 +88,6 @@ android {
 dependencies {
     // Nhận diện khuôn mặt offline (model nằm trong APK) – thay cho Windows.Media.FaceAnalysis của bản Windows.
     implementation("com.google.mlkit:face-detection:16.1.5")
+    // ONNX Runtime gốc (nhiều luồng, không giới hạn bộ nhớ WASM) cho chọn vật (SAM), xóa vật (LaMa), phân vùng mặt.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
 }

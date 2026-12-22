@@ -18,6 +18,7 @@ class Api(private val ctx: Context, private val paths: AppPaths, private val hos
     private val raw = RawService(paths)
     private val faces = FaceService()
     private val media = MediaStoreIO(ctx)
+    private val ort = OrtService(ctx)
 
     fun handle(req: Request, res: Response) {
         try {
@@ -57,6 +58,12 @@ class Api(private val ctx: Context, private val paths: AppPaths, private val hos
                 val h = host() ?: return res.json(503, JSONObject().put("error", "app đang chạy nền"))
                 h.share(uris)
                 res.json(200, JSONObject().put("ok", true))
+            }
+            // ONNX Runtime gốc thay cho onnxruntime-web (mobile/ort-native.mjs gọi tới đây)
+            p == "/api/ort/info" || p == "/api/ort/run" -> {
+                val asset = ort.assetFor(req.param("model") ?: "") ?: return res.json(400, JSONObject().put("error", "model không hợp lệ"))
+                if (p == "/api/ort/info") res.json(200, ort.info(asset))
+                else res.bytes(200, "application/octet-stream", ort.run(asset, req.readBytes(64L shl 20)))
             }
             p == "/api/recipes" -> recipeList(res)
             p == "/api/recipe" -> recipe(req, res)
@@ -287,6 +294,9 @@ class Api(private val ctx: Context, private val paths: AppPaths, private val hos
         // bộ xuất: lớp bọc cho điện thoại (cắt khung, cỡ nền tảng, watermark…) → bản gốc nằm ở /js/exporter.orig.mjs
         if (rel == "/js/exporter.mjs") return serveAsset(res, "mobile/exporter.mjs")
         if (rel == "/js/exporter.orig.mjs") return serveAsset(res, "public/js/exporter.mjs")
+        // onnxruntime-web → lớp thay thế gọi ONNX Runtime gốc; bản gốc vẫn ở ort.webgpu.orig.mjs để dự phòng
+        if (rel == "/vendor/ort/ort.webgpu.min.mjs") return serveAsset(res, "mobile/ort-native.mjs")
+        if (rel == "/vendor/ort/ort.webgpu.orig.mjs") return serveAsset(res, "public/vendor/ort/ort.webgpu.min.mjs")
         // app.mjs gốc + đoạn cầu nối (mobile/app-bridge.js) nối vào cuối: đưa ra các hàm lưu / áp thông số cho "Công thức"
         if (rel == "/js/app.mjs") {
             val src = ctx.assets.open("public/js/app.mjs").use { String(it.readBytes(), Charsets.UTF_8) }
