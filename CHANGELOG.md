@@ -10,6 +10,18 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây.
 
 ## [Chưa phát hành]
 
+## [1.0.28-mobile.8] - 2026-12-22: Chọn nơi lưu phiên
+
+### Thêm
+- **Nơi lưu phiên** (menu ☰ → Dự án, `mobile/session.js`, `ProjectStore.kt`):
+  - Chọn thư mục trên máy để lưu dự án và phiên làm việc. File còn nguyên khi gỡ app.
+  - Dự án có sẵn trong app được chép sang, không đè file trùng tên. Phiên cũ nằm sẵn trong thư mục được giữ thành dự án "Phien cu …".
+  - Không ghi được ra thư mục thì lưu tạm trong app và báo lại.
+- **Bật / tắt tự lưu.** Khi tắt, phiên chỉ lưu lúc bấm Lưu dự án, và thoát app khi còn ảnh đã chỉnh phải bấm Back 2 lần.
+
+### Thay đổi
+- Menu ☰: "Nơi lưu" đổi tên thành "Nơi lưu ảnh xuất".
+
 ## [1.0.28-mobile.7] - 2026-12-22: Chỉnh theo vùng và xóa phông
 
 ### Thêm
@@ -158,7 +170,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây.
   - Xóa vật thể (LaMa), nắn dáng, nhận diện mặt trên ảnh có người.
   - Watermark bằng logo PNG, lật ngang khi xuất, xuất TIFF có cắt khung.
 
-[Chưa phát hành]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.7...HEAD
+[Chưa phát hành]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.8...HEAD
+[1.0.28-mobile.8]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.7...v1.0.28-mobile.8
 [1.0.28-mobile.7]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.6...v1.0.28-mobile.7
 [1.0.28-mobile.6]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.5...v1.0.28-mobile.6
 [1.0.28-mobile.5]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.4...v1.0.28-mobile.5

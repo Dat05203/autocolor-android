@@ -91,6 +91,9 @@ interface HostBridge {
     fun openGallery()
     /** Mở bảng chia sẻ của Android cho các ảnh đã xuất (content://media/…). */
     fun share(uris: List<String>)
+    /** Hỏi người dùng chọn thư mục; use nhận thư mục, trả số dự án đã chép sang. */
+    fun pickFolder(use: (android.net.Uri) -> Int)
+    fun openFolder(uri: android.net.Uri, label: String)
 }
 
 /**

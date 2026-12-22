@@ -19,6 +19,7 @@ class Api(private val ctx: Context, private val paths: AppPaths, private val hos
     private val faces = FaceService()
     private val media = MediaStoreIO(ctx)
     private val ort = OrtService(ctx)
+    private val store = ProjectStore(ctx, paths.projects)
 
     fun handle(req: Request, res: Response) {
         try {
@@ -104,14 +105,12 @@ class Api(private val ctx: Context, private val paths: AppPaths, private val hos
                 res.json(200, JSONObject().put("picked", false).put("dir", media.folderLabel).put("isDefault", true))
             }
             p == "/api/projects" -> {
-                val list = (paths.projects.listFiles() ?: emptyArray()).filter { it.name.endsWith(".json") }
-                    .sortedByDescending { it.lastModified() }
                 val a = JSONArray()
-                for (f in list) a.put(JSONObject().put("name", if (f.name == AUTOSAVE) AUTOSAVE_KEY else f.name.dropLast(5))
-                    .put("mtime", f.lastModified()).put("size", f.length()))
+                for (f in store.list()) a.put(JSONObject().put("name", if (f.name == AUTOSAVE) AUTOSAVE_KEY else f.name.dropLast(5)).put("mtime", f.mtime).put("size", f.size))
                 res.json(200, a)
             }
             p == "/api/project" -> project(req, res)
+            p == "/api/session" -> session(req, res)
             p == "/api/locate" && req.method == "POST" -> {
                 val j = JSONObject(req.readText(10L shl 20))
                 val fa = j.optJSONArray("files") ?: JSONArray()
@@ -208,28 +207,32 @@ class Api(private val ctx: Context, private val paths: AppPaths, private val hos
     }
 
     // ---------------- Dự án ----------------
-    private fun projFile(name: String?): File =
-        File(paths.projects, if (name.isNullOrEmpty() || name == AUTOSAVE_KEY) AUTOSAVE else safeName(name, "du-an") + ".json")
+    private fun projName(name: String?) = if (name.isNullOrEmpty() || name == AUTOSAVE_KEY) AUTOSAVE else safeName(name, "du-an") + ".json"
 
     private fun project(req: Request, res: Response) {
-        val file = projFile(req.param("name"))
+        val name = projName(req.param("name"))
         if (req.method == "POST") {
             val body = req.readBytes(200L shl 20)
             JSONObject(String(body, Charsets.UTF_8)) // chỉ ghi khi dữ liệu hợp lệ
-            val tmp = File(file.path + ".tmp")
-            tmp.writeBytes(body)
-            if (file.exists()) runCatching { file.copyTo(File(file.path + ".bak"), overwrite = true) }
-            if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
-            return res.json(200, JSONObject().put("ok", true).put("file", file.path))
+            val warn = store.write(name, body)
+            return res.json(200, JSONObject().put("ok", true).put("file", name).apply { if (warn != null) put("warn", warn) })
         }
         if (!req.param("open").isNullOrEmpty()) {
-            host()?.toast("Dự án được lưu bên trong app – mở bằng nút Mở dự án.")
+            val u = store.folderUri
+            if (u != null) host()?.openFolder(u, store.label ?: "") else host()?.toast("Dự án được lưu bên trong app – mở bằng nút Mở dự án.")
             return res.json(200, JSONObject().put("ok", true))
         }
-        fun valid(f: File): String? = runCatching { f.readText().also { JSONObject(it) } }.getOrNull()
-        val data = valid(file) ?: valid(File(file.path + ".bak")) // file hỏng: dùng bản trước
-            ?: return res.json(404, JSONObject().put("error", "không có dự án"))
-        res.json(200, data)
+        res.json(200, store.read(name) ?: return res.json(404, JSONObject().put("error", "không có dự án")))
+    }
+
+    /** Nơi lưu phiên (thêm cho điện thoại): xem / chọn thư mục / về mặc định / bật tắt tự lưu. */
+    private fun session(req: Request, res: Response) {
+        if (req.method == "POST") {
+            if (req.param("reset") == "1") store.reset()
+            req.param("autosave")?.let { store.autosave = it == "1" }
+            if (req.param("pick") == "1") (host() ?: return res.json(503, JSONObject().put("error", "app đang chạy nền"))).pickFolder { store.use(it) }
+        }
+        res.json(200, JSONObject().put("folder", store.label ?: JSONObject.NULL).put("reachable", store.reachable()).put("autosave", store.autosave))
     }
 
     // ---------------- "Công thức" (thêm cho điện thoại) ----------------
@@ -331,7 +334,7 @@ class Api(private val ctx: Context, private val paths: AppPaths, private val hos
 
     companion object {
         private const val AUTOSAVE_KEY = "__autosave"
-        private const val AUTOSAVE = "_tu-dong-luu.json"
+        private const val AUTOSAVE = ProjectStore.AUTOSAVE
         private val RECIPE_ID = Regex("^[a-z0-9-]{1,40}$")
         private val IMAGE_FILE = Regex("\\.(jpe?g|png|webp|bmp|gif|avif|tiff?|heic|heif|hif|3fr|ari|arw|bay|cap|cr2|cr3|crw|dcr|dcs|dng|drf|eip|erf|fff|gpr|iiq|k25|kdc|mdc|mef|mos|mrw|nef|nrw|orf|ori|pef|ptx|pxn|raf|raw|rw2|rwl|rwz|sr2|srf|srw|sti|x3f)$", RegexOption.IGNORE_CASE)
         private val MIME = mapOf(
@@ -362,7 +365,7 @@ object MobileShell {
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover\">"
         )
         val tag = "<link rel=\"stylesheet\" href=\"style.css\">"
-        val add = "$tag\n<link rel=\"stylesheet\" href=\"/mobile/mobile.css\">\n<script src=\"/mobile/mobile.js\"></script>\n<script src=\"/mobile/export-ui.js\"></script>\n<script src=\"/mobile/ai-suggest.js\"></script>\n<script src=\"/mobile/recipes.js\"></script>\n<script src=\"/mobile/presets-fav.js\"></script>\n<script src=\"/mobile/mask.js\"></script>"
+        val add = "$tag\n<link rel=\"stylesheet\" href=\"/mobile/mobile.css\">\n<script src=\"/mobile/mobile.js\"></script>\n<script src=\"/mobile/export-ui.js\"></script>\n<script src=\"/mobile/ai-suggest.js\"></script>\n<script src=\"/mobile/recipes.js\"></script>\n<script src=\"/mobile/presets-fav.js\"></script>\n<script src=\"/mobile/mask.js\"></script>\n<script src=\"/mobile/session.js\"></script>"
         h = if (h.contains(tag)) h.replace(tag, add) else h.replace("</head>", "$add\n</head>")
         return h
     }

@@ -57,6 +57,7 @@ object AppServer {
 class MainActivity : Activity(), HostBridge {
     private lateinit var web: WebView
     private var fileCallback: ValueCallback<Array<Uri>>? = null
+    private var folderUse: ((Uri) -> Int)? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -184,6 +185,17 @@ class MainActivity : Activity(), HostBridge {
 
     @Deprecated("Activity API")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQ_FOLDER) {
+            val use = folderUse; folderUse = null
+            val uri = data?.data
+            if (resultCode != RESULT_OK || uri == null || use == null) return
+            thread(name = "ac-folder") {
+                val r = org.json.JSONObject()
+                try { r.put("copied", use(uri)).put("ok", true) } catch (t: Throwable) { AppLog.log("nơi lưu phiên: ${t.message}"); r.put("error", t.message ?: "lỗi") }
+                runOnUiThread { runCatching { web.evaluateJavascript("window.__acFolder && window.__acFolder($r)", null) } }
+            }
+            return
+        }
         if (requestCode != REQ_FILES) return super.onActivityResult(requestCode, resultCode, data)
         val cb = fileCallback ?: return
         fileCallback = null
@@ -222,6 +234,17 @@ class MainActivity : Activity(), HostBridge {
         catch (e: ActivityNotFoundException) { toast("Không có app nào để chia sẻ ảnh") }
     }
 
+    override fun pickFolder(use: (Uri) -> Int) = runOnUiThread {
+        folderUse = use
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        try { startActivityForResult(i, REQ_FOLDER) } catch (e: ActivityNotFoundException) { folderUse = null; toast("Máy không có trình chọn thư mục") }
+    }
+
+    override fun openFolder(uri: Uri, label: String) = runOnUiThread {
+        val i = Intent(Intent.ACTION_VIEW).setDataAndType(uri, android.provider.DocumentsContract.Document.MIME_TYPE_DIR).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        try { startActivity(i) } catch (e: Exception) { toast("Dự án nằm ở: $label") }
+    }
+
     override fun openGallery() = runOnUiThread {
         val i = Intent(Intent.ACTION_VIEW, MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
         try { startActivity(i) } catch (e: ActivityNotFoundException) { toast("Ảnh đã xuất nằm trong Pictures/AutoColor") }
@@ -230,5 +253,6 @@ class MainActivity : Activity(), HostBridge {
     companion object {
         private const val REQ_FILES = 41
         private const val REQ_PERM = 42
+        private const val REQ_FOLDER = 43
     }
 }

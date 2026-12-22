@@ -404,7 +404,7 @@
          <button type="button" data-p="btnBatch">${ic('batch')}<span>Xuất hàng loạt</span></button>
          <button type="button" data-p="btnSaveLut" data-need-img>${ic('cube')}<span>Lưu look .cube</span></button>
          <button type="button" data-p="btnExportOpt">${ic('quality')}<span>Chất lượng xuất</span><small id="mQual"></small></button>
-         <button type="button" data-p="btnOutDir">${ic('pin')}<span>Nơi lưu</span><small id="mOut"></small></button>
+         <button type="button" data-p="btnOutDir">${ic('pin')}<span>Nơi lưu ảnh xuất</span><small id="mOut"></small></button>
        </div>`);
     menuWrap.hidden = true;
     document.body.appendChild(menuWrap);
