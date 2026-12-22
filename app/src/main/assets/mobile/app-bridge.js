@@ -21,7 +21,49 @@ if ((navigator.deviceMemory || 8) <= 4) {
 // Chỉ đưa ra ngoài các hàm sẵn có của bản gốc để "Công thức" lưu / áp thông số đúng như Sao chép / Dán thông số
 // và Lưu / Mở dự án: chụp thông số (snapshotSettings), ghi preset theo tên (presetRef / presetFromRef),
 // ảnh mẫu (refPng / refFromSaved), áp cho nhiều ảnh (applyToAssets).
+// ---- Chỉnh theo vùng + xóa phông (mobile/mask.js, gl-mask.mjs) ----
+// Mask nằm trong state.dev.acMask: Hoàn tác, dự án, Sao chép / Dán đi theo sẵn. Các hàm gốc dưới đây được bọc thêm:
+const acStrip = (dev) => { // nét cọ chỉ đúng với ảnh nguồn; dải thẳng / tròn, Người, Nền, Xóa phông thì dùng được cho ảnh khác
+  if (!dev || !dev.acMask) return dev;
+  const m = clone(dev.acMask);
+  m.list = (m.list || []).filter((x) => x.base.t !== 'brush').map((x) => ({ ...x, strokes: [] }));
+  if (m.blur) m.blur.strokes = [];
+  const o = { ...dev }; if (m.list.length || m.blur) o.acMask = m; else delete o.acMask;
+  return o;
+};
+{
+  const g = applyGpu, ed = isEditedNow, sum = settingsSummary, app = applyToAssets, epp = editPresetInPanel;
+  applyGpu = function () { g(); if (window.ACM_MASK) window.ACM_MASK.sync(); };
+  isEditedNow = function () { return ed() || !!(window.ACM_MASK && window.ACM_MASK.active()); };
+  settingsSummary = function (s, b) {
+    const o = sum(s, b), m = s && s.dev && s.dev.acMask;
+    if (m && m.list && m.list.length) o.push(`${m.list.length} vùng chỉnh`);
+    if (m && m.blur && m.blur.on) o.push('Xóa phông');
+    return o;
+  };
+  applyToAssets = async function (targets, s, keep) {
+    if (!s.dev || !s.dev.acMask) return app(targets, s, keep);
+    const own = targets.filter((a) => a === clipboardFrom), rest = targets.filter((a) => a !== clipboardFrom);
+    if (own.length) await app(own, s, keep);
+    if (rest.length) await app(rest, { ...s, dev: acStrip(s.dev) }, keep);
+  };
+  editPresetInPanel = async function () { // bản gốc thay cả state.dev: giữ lại các vùng đã chỉnh
+    const keep = state.dev.acMask; await epp();
+    if (keep && !state.dev.acMask) { state.dev.acMask = keep; const h = history[history.length - 1]; if (h) h.dev.acMask = clone(keep); applyGpu(); renderer.render(); }
+  };
+  $('#btnPresetEdit').onclick = () => editPresetInPanel();
+}
+const acLocal = {
+  renderer,
+  get: () => state.dev.acMask,
+  set(v, commit) { if (v) state.dev.acMask = v; else delete state.dev.acMask; if (commit) commitHistory(); },
+  commit: () => commitHistory(),
+  wb: () => [state.base.IncrementalTemperature || 0, state.base.IncrementalTint || 0],
+  setWb(t, n) { Object.assign(state.base, { IncrementalTemperature: t, IncrementalTint: n }); syncSliders(); rebuildBase(); refreshThumbSrc(); scheduleComposite(); },
+  wbAuto() { if (!state.baseEst) return false; const c = correctionFor(state.baseEst.illum, state.baseKeep / 100); this.setWb(c.IncrementalTemperature, c.IncrementalTint); return true; },
+};
 window.__acBridge = Object.freeze({
+  local: acLocal,
   version: 1,
   hasImage: () => !!state.img,
   imageName: () => (state.img ? state.img.name : ''),
@@ -41,6 +83,7 @@ window.__acBridge = Object.freeze({
     if (o.heal) Object.assign(o.heal, { manual: [], off: [], exclude: [], include: [], picks: [] });
     if (o.body) o.body = { ...o.body, dabs: [], target: 'all', P: { all: (o.body.P || {}).all || {} } };
     if (o.erase) o.erase = { ...o.erase, items: [] };
+    if (o.dev) o.dev = acStrip(o.dev);
     return {
       settings: { ...o, preset: presetRef(preset) },
       ref: ref ? { name: ref.name, png: refPng(ref), faces: ref.faces ?? null } : null,

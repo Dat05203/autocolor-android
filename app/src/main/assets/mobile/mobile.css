@@ -152,8 +152,8 @@ body.m-ui .dev-head .eye { width: 30px; height: 24px; }
 body.m-ui .dev-head .rs { visibility: visible; font-size: 18px; padding: 6px 8px; }
 
 /* Thanh công cụ dưới: 8 mục của bảng gốc */
-.m-nav { flex: none; display: grid; grid-template-columns: repeat(8, 1fr); height: 60px; padding-bottom: env(safe-area-inset-bottom); box-sizing: content-box; background: var(--bg2); border-top: 1px solid var(--line); }
-.m-nav button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; padding: 0; border: 0; background: none; color: var(--muted); font-size: 10px; letter-spacing: -.15px; white-space: nowrap; }
+.m-nav { flex: none; display: flex; height: 60px; padding-bottom: env(safe-area-inset-bottom); box-sizing: content-box; background: var(--bg2); border-top: 1px solid var(--line); }
+.m-nav button { position: relative; flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; padding: 0; border: 0; background: none; color: var(--muted); font-size: 10px; letter-spacing: -.15px; white-space: nowrap; }
 .m-nav button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .m-nav button.on { color: var(--accent); font-weight: 650; }
 .m-nav button.on::before { content: ""; position: absolute; top: 0; left: 24%; right: 24%; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); }
@@ -327,6 +327,34 @@ body.m-ui .m-ai-link svg.m-i { width: 16px; height: 16px; }
 .m-xsheet .m-menu .m-ai-acts button { height: 36px; padding: 0 16px; border-radius: 18px; border: 1px solid var(--line2); background: var(--bg2); color: var(--text); font-weight: 600; font-size: 13px; }
 .m-xsheet .m-menu .m-ai-acts button.pri { background: var(--accent); border-color: var(--accent); color: var(--accentInk); }
 .m-xsheet .m-menu .m-x-acts button:disabled { opacity: .4; }
+
+/* ===================== Chỉnh theo vùng, xóa phông, cân bằng trắng (mask.js) ===================== */
+.m-mk-new, .m-mk-list, .m-mk-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.m-mk-new button, .m-mk-list button, .m-mk-row button, .m-wb-r button { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line2); background: var(--bg3); color: var(--text); font-size: 13px; }
+.m-mk-new { display: grid; grid-template-columns: auto auto auto auto auto; }
+.m-mk-new button { padding: 0 4px; font-size: 12.5px; white-space: nowrap; }
+.m-mk-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.m-mk-list button { flex: none; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 20px; }
+.m-mk-list button.off { opacity: .5; text-decoration: line-through; }
+.m-mk-list button.on, .m-mk-row button.on, .m-wb-r button.on { border-color: var(--accent); background: var(--accentSoft); color: var(--accent2); font-weight: 650; }
+.m-mk-row button.dn { color: #ff8a7a; }
+.m-mk-row button:disabled, .m-mk-new button:disabled { opacity: .4; }
+.m-mk-tip { font-size: 12.5px; color: var(--muted); margin: 0 0 8px; }
+.m-mk-h2 { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 14px !important; }
+.m-maskov { position: absolute; inset: 0; z-index: 5; pointer-events: none; touch-action: none; overflow: hidden; }
+.m-maskov[hidden] { display: none; }
+.m-maskov.paint { pointer-events: auto; cursor: crosshair; }
+.m-maskov svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.m-maskov line, .m-maskov polyline { stroke: #fff; stroke-width: 1.5; fill: none; filter: drop-shadow(0 0 1.5px #000); }
+.m-maskov line.d { stroke-dasharray: 4 4; }
+.m-mk-h { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; pointer-events: auto; touch-action: none; }
+.m-mk-h::after { content: ""; position: absolute; left: 14px; top: 14px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #000a, 0 2px 6px #000a; box-sizing: border-box; }
+.m-mk-h[data-h="m"]::after { background: var(--accent); }
+body.m-masktool .m-ai-chip { display: none; }
+.m-wb { margin: 10px 0; }
+.m-wb-t { font-size: 13.5px; margin-bottom: 6px; }
+.m-wb-r { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.m-wb-r button { flex: none; border-radius: 20px; }
 
 /* ===================== Preset yêu thích / gần đây (presets-fav.js) ===================== */
 body.m-ui .tile .m-fav { position: absolute; right: 3px; top: 3px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 15px;

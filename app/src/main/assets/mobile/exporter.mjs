@@ -88,6 +88,7 @@ const fake = (w, h, data, C) => ({
 });
 
 export async function exportImage(renderer, opt, file, edited) {
+  if (window.ACM_MASK) await window.ACM_MASK.ready(); // chờ AI tách người của đúng ảnh này rồi mới xuất
   const M = window.ACM_EXPORT;
   const W = renderer.imgW, H = renderer.imgH;
   const job = M && M.job ? M.job(file, W, H, opt) : null;

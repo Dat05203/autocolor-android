@@ -10,6 +10,29 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây.
 
 ## [Chưa phát hành]
 
+### Thêm
+- **Chỉnh theo vùng** (mục "Vùng", `mobile/mask.js` + `mobile/gl-mask.mjs`), tối đa 8 vùng mỗi ảnh:
+  - Loại vùng: Cọ, Dải thẳng, Dải tròn, Người, Nền (AI). Vùng nào cũng tô thêm / tô bớt, đảo, nhân bản, đổi tên, bật / tắt được.
+  - Chỉnh riêng: Phơi sáng, Tương phản, Vùng sáng, Vùng tối, Điểm trắng, Điểm đen, Nhiệt độ, Tint, Bão hòa, Cường độ vùng.
+  - Với RAW, vùng được tính trên ánh sáng cảnh nên kéo sáng xuống vẫn lấy lại chi tiết.
+  - Hoàn tác, tự lưu, dự án, Sao chép / Dán và Công thức đi theo sẵn. Dán sang ảnh khác thì bỏ nét cọ, giữ dải và vùng AI.
+- **Xóa phông:** AI tách người, làm mờ hậu cảnh kiểu đĩa tròn, chỉnh được độ mờ và tô sửa vùng mờ.
+- **Cân bằng trắng có sẵn** ở mục Chuẩn hóa: Như chụp, Tự động, Nắng, Nhiều mây, Bóng râm, Đèn vàng, Huỳnh quang, Đèn flash.
+- **★ Preset yêu thích** và nhóm Gần đây ở đầu thư viện.
+
+### Thay đổi
+- Chọn vật, Xóa vật, phân vùng mặt chạy bằng ONNX Runtime gốc của Android; có kiểm tra RAM trước khi chạy.
+- Máy RAM từ 4 GB trở xuống: không giải mã trước ảnh bên cạnh, giữ 2 ảnh đã giải mã, nhả model AI sau 45 giây không dùng.
+- `/js/gl.mjs` được phục vụ bằng lớp bọc `mobile/gl-mask.mjs` (bản gốc ở `/js/gl.orig.mjs`). Không có vùng nào thì điểm ảnh trùng 100% bản gốc.
+
+### Sửa
+- AI tách da / tách người (MediaPipe) hỏng trên WebView vì chạy bằng GPU: nay ép chạy CPU (`mobile/mp-vision.mjs`).
+
+### Đo trên SM-M205G (RAW 2732×4096)
+- Vẽ lại khi kéo thanh trượt: 85 ms khi không có vùng, 99 ms khi có vùng.
+- Tách người lần đầu khoảng 8,5 giây (gồm nạp model).
+- Dựng ảnh xuất: 1,4 giây thường, 6,4 giây khi có vùng Người và xóa phông.
+
 ## [1.0.28-mobile.6] - 2026-12-02: Công thức
 
 ### Thêm

@@ -54,6 +54,7 @@
     match: '<path d="M12 3.5s6 6.4 6 10.6a6 6 0 0 1-12 0C6 9.9 12 3.5 12 3.5z"/><path d="M12 20.1a6 6 0 0 1-6-6c0-.7.2-1.5.5-2.3H12z" fill="currentColor" fill-opacity=".45" stroke="none"/>',
     preset: '<path d="m12 3.5-9 5 9 5 9-5-9-5zM3 13.5l9 5 9-5"/>',
     dev: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
+    mask: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="12" cy="12" r="4.6" fill="currentColor" fill-opacity=".35" stroke-dasharray="2.6 2"/>',
     skin: '<circle cx="12" cy="12" r="8.5"/><path d="M9 10h.01M15 10h.01" stroke-width="2.6"/><path d="M8.6 14.6c1 1.2 2.1 1.8 3.4 1.8s2.4-.6 3.4-1.8"/>',
     heal: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.4 2.4M15.3 15.3l2.4 2.4M6.3 17.7l2.4-2.4M15.3 8.7l2.4-2.4"/>',
     body: '<circle cx="12" cy="4.6" r="2"/><path d="M7 9.5c3.2.8 6.8.8 10 0M12 9.8v5M12 14.8l-3 6.2M12 14.8l3 6.2"/>',
@@ -98,6 +99,7 @@
     { id: 'match', label: 'Match', find: () => $('.panel-scroll > .card.match') },
     { id: 'preset', label: 'Preset', find: () => $('#presetCtl')?.closest('.card') },
     { id: 'dev', label: 'Chỉnh', find: () => $('#devPanel') },
+    { id: 'mask', label: 'Vùng', find: () => $('.panel-scroll > .card.m-mask') },
     { id: 'skin', label: 'Màu da', find: () => $('.panel-scroll > .card.skin') },
     { id: 'heal', label: 'Tì vết', find: () => $('.panel-scroll > .card.heal') },
     { id: 'body', label: 'Nắn dáng', find: () => $('.panel-scroll > .card.body') },
@@ -109,6 +111,7 @@
     match: () => $('#matchCtl') && !$('#matchCtl').hidden,
     preset: () => $('#presetCtl') && !$('#presetCtl').hidden,
     dev: () => !!$('#devPanel .dev-sec.changed'),
+    mask: () => !!window.ACM_MASK?.active(),
     skin: () => !!$('#skinOn')?.checked,
     heal: () => !!$('#healOn')?.checked,
     body: () => !!$('#bodyOn')?.checked,
@@ -432,7 +435,7 @@
     let sw = null;
     viewer.addEventListener('touchstart', (e) => {
       if (e.touches.length === 2) { p0 = has('m-crop') ? 0 : dist(e.touches); acc = 0; sw = null; return; } // không zoom khi đang cắt khung
-      sw = e.touches.length === 1 && !e.target.closest('.m-ov, .split-line') && canSwipe(viewer)
+      sw = e.touches.length === 1 && !e.target.closest('.m-ov, .split-line, .m-maskov') && canSwipe(viewer)
         ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now() } : null;
     }, { passive: true });
     viewer.addEventListener('touchmove', (e) => {
