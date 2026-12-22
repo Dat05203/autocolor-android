@@ -2,7 +2,7 @@
 
 Bản chuyển AutoColor 1.0.28 sang Android, dùng riêng trên máy của bạn.
 
-- **Phiên bản hiện tại:** `1.0.28-mobile.6`. Xem [CHANGELOG.md](CHANGELOG.md).
+- **Phiên bản hiện tại:** `1.0.28-mobile.7`. Xem [CHANGELOG.md](CHANGELOG.md).
 - **Quyền sở hữu, giấy phép:** xem [NOTICE.md](NOTICE.md). Repo không chứa tài nguyên của AutoColor gốc.
 - **Yêu cầu:**
   - Android 10 trở lên, máy arm64.
@@ -109,6 +109,9 @@ Thay đổi:
     - Ảnh trùng tên và dung lượng với ảnh đã có thì bỏ qua.
     - Nếu đang hiện hộp "Khôi phục phiên", app đợi bạn trả lời xong mới nạp.
 
+- **Vùng** (chỉnh theo vùng, xóa phông): Cọ, Dải thẳng, Dải tròn, Người, Nền; mỗi vùng chỉnh sáng và màu riêng
+  - Các vùng được cộng sẵn thành 3 bảng thông số nên GPU tốn như nhau dù có 1 hay 8 vùng.
+  - Phần thêm vào shader được chèn theo mốc chữ. Nếu bản gốc đổi shader, app tự dùng shader gốc và tắt mục này.
 - **Công thức** (menu ☰ → Công thức; nút "Áp công thức" khi chọn nhiều ảnh)
   - Lưu toàn bộ chỉnh của ảnh đang xem thành mẫu có tên: Chuẩn hóa, Match và ảnh mẫu, Preset, bảng Chỉnh, Màu da, Xóa khuyết điểm, Nắn dáng.
   - Áp 1 chạm cho ảnh đang xem / ảnh đã chọn / cả dải ảnh, giống "Dán thông số" của bản gốc.

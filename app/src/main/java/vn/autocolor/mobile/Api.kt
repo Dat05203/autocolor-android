@@ -297,6 +297,11 @@ class Api(private val ctx: Context, private val paths: AppPaths, private val hos
         // onnxruntime-web → lớp thay thế gọi ONNX Runtime gốc; bản gốc vẫn ở ort.webgpu.orig.mjs để dự phòng
         if (rel == "/vendor/ort/ort.webgpu.min.mjs") return serveAsset(res, "mobile/ort-native.mjs")
         if (rel == "/vendor/ort/ort.webgpu.orig.mjs") return serveAsset(res, "public/vendor/ort/ort.webgpu.min.mjs")
+        // bộ dựng hình: lớp bọc thêm chỉnh theo vùng + xóa phông; MediaPipe: ép tách người chạy CPU
+        if (rel == "/js/gl.mjs") return serveAsset(res, "mobile/gl-mask.mjs")
+        if (rel == "/js/gl.orig.mjs") return serveAsset(res, "public/js/gl.mjs")
+        if (rel == "/vendor/mediapipe/vision_bundle.mjs") return serveAsset(res, "mobile/mp-vision.mjs")
+        if (rel == "/vendor/mediapipe/vision_bundle.orig.mjs") return serveAsset(res, "public/vendor/mediapipe/vision_bundle.mjs")
         // app.mjs gốc + đoạn cầu nối (mobile/app-bridge.js) nối vào cuối: đưa ra các hàm lưu / áp thông số cho "Công thức"
         if (rel == "/js/app.mjs") {
             val src = ctx.assets.open("public/js/app.mjs").use { String(it.readBytes(), Charsets.UTF_8) }
@@ -357,7 +362,7 @@ object MobileShell {
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover\">"
         )
         val tag = "<link rel=\"stylesheet\" href=\"style.css\">"
-        val add = "$tag\n<link rel=\"stylesheet\" href=\"/mobile/mobile.css\">\n<script src=\"/mobile/mobile.js\"></script>\n<script src=\"/mobile/export-ui.js\"></script>\n<script src=\"/mobile/ai-suggest.js\"></script>\n<script src=\"/mobile/recipes.js\"></script>\n<script src=\"/mobile/presets-fav.js\"></script>"
+        val add = "$tag\n<link rel=\"stylesheet\" href=\"/mobile/mobile.css\">\n<script src=\"/mobile/mobile.js\"></script>\n<script src=\"/mobile/export-ui.js\"></script>\n<script src=\"/mobile/ai-suggest.js\"></script>\n<script src=\"/mobile/recipes.js\"></script>\n<script src=\"/mobile/presets-fav.js\"></script>\n<script src=\"/mobile/mask.js\"></script>"
         h = if (h.contains(tag)) h.replace(tag, add) else h.replace("</head>", "$add\n</head>")
         return h
     }

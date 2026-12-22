@@ -18,7 +18,7 @@ function inject(html) {
   html = html.replace('<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">');
   const tag = '<link rel="stylesheet" href="style.css">';
-  return html.replace(tag, tag + '\n<link rel="stylesheet" href="/mobile/mobile.css">\n<script src="/mobile/mobile.js"></script>\n<script src="/mobile/export-ui.js"></script>\n<script src="/mobile/ai-suggest.js"></script>\n<script src="/mobile/recipes.js"></script>\n<script src="/mobile/presets-fav.js"></script>');
+  return html.replace(tag, tag + '\n<link rel="stylesheet" href="/mobile/mobile.css">\n<script src="/mobile/mobile.js"></script>\n<script src="/mobile/export-ui.js"></script>\n<script src="/mobile/ai-suggest.js"></script>\n<script src="/mobile/recipes.js"></script>\n<script src="/mobile/presets-fav.js"></script>\n<script src="/mobile/mask.js"></script>');
 }
 const json = (res, code, v) => { res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(v)); };
 
@@ -60,6 +60,10 @@ http.createServer((req, res) => {
   let file;
   if (p.startsWith('/mobile/')) file = path.join(MOBILE, path.basename(p));
   else if (p === '/js/exporter.mjs') file = path.join(MOBILE, 'exporter.mjs'); // lớp bọc bộ xuất (bản gốc ở /js/exporter.orig.mjs)
+  else if (p === '/js/gl.mjs') file = path.join(MOBILE, 'gl-mask.mjs');
+  else if (p === '/js/gl.orig.mjs') file = path.join(PUBLIC, 'js', 'gl.mjs');
+  else if (p === '/vendor/mediapipe/vision_bundle.mjs') file = path.join(MOBILE, 'mp-vision.mjs');
+  else if (p === '/vendor/mediapipe/vision_bundle.orig.mjs') file = path.join(PUBLIC, 'vendor', 'mediapipe', 'vision_bundle.mjs');
   else if (p === '/js/exporter.orig.mjs') file = path.join(PUBLIC, 'js', 'exporter.mjs');
   else if (p.startsWith('/models/')) file = path.join(MODELS, path.basename(p));
   else if (p === '/js/app.mjs') { // app.mjs gốc + cầu nối cho "Công thức" (giống máy chủ Android)
