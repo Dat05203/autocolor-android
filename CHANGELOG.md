@@ -10,6 +10,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây.
 
 ## [Chưa phát hành]
 
+## [1.0.28-mobile.7] - 2026-12-22: Chỉnh theo vùng và xóa phông
+
 ### Thêm
 - **Chỉnh theo vùng** (mục "Vùng", `mobile/mask.js` + `mobile/gl-mask.mjs`), tối đa 8 vùng mỗi ảnh:
   - Loại vùng: Cọ, Dải thẳng, Dải tròn, Người, Nền (AI). Vùng nào cũng tô thêm / tô bớt, đảo, nhân bản, đổi tên, bật / tắt được.
@@ -156,7 +158,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây.
   - Xóa vật thể (LaMa), nắn dáng, nhận diện mặt trên ảnh có người.
   - Watermark bằng logo PNG, lật ngang khi xuất, xuất TIFF có cắt khung.
 
-[Chưa phát hành]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.6...HEAD
+[Chưa phát hành]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.7...HEAD
+[1.0.28-mobile.7]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.6...v1.0.28-mobile.7
 [1.0.28-mobile.6]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.5...v1.0.28-mobile.6
 [1.0.28-mobile.5]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.4...v1.0.28-mobile.5
 [1.0.28-mobile.4]: https://github.com/Dat05203/autocolor-android/releases/tag/v1.0.28-mobile.4
