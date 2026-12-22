@@ -10,6 +10,16 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây.
 
 ## [Chưa phát hành]
 
+### Thêm
+- **Nơi lưu phiên** (menu ☰ → Dự án, `mobile/session.js`, `ProjectStore.kt`):
+  - Chọn thư mục trên máy để lưu dự án và phiên làm việc. File còn nguyên khi gỡ app.
+  - Dự án có sẵn trong app được chép sang, không đè file trùng tên. Phiên cũ nằm sẵn trong thư mục được giữ thành dự án "Phien cu …".
+  - Không ghi được ra thư mục thì lưu tạm trong app và báo lại.
+- **Bật / tắt tự lưu.** Khi tắt, phiên chỉ lưu lúc bấm Lưu dự án, và thoát app khi còn ảnh đã chỉnh phải bấm Back 2 lần.
+
+### Thay đổi
+- Menu ☰: "Nơi lưu" đổi tên thành "Nơi lưu ảnh xuất".
+
 ## [1.0.28-mobile.7] - 2026-12-22: Chỉnh theo vùng và xóa phông
 
 ### Thêm

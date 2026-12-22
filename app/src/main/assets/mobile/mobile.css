@@ -356,6 +356,11 @@ body.m-masktool .m-ai-chip { display: none; }
 .m-wb-r { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
 .m-wb-r button { flex: none; border-radius: 20px; }
 
+.m-xsheet .m-menu .m-mk-row button { height: auto; min-height: 42px; padding: 0 14px; font-size: 13.5px; }
+.m-xsheet .m-mk-row { margin-top: 10px; }
+.m-ss-dir { display: flex; align-items: center; gap: 10px; font-size: 14.5px; word-break: break-word; }
+.m-ss-bad .m-ss-dir { color: #ff8a7a; }
+
 /* ===================== Preset yêu thích / gần đây (presets-fav.js) ===================== */
 body.m-ui .tile .m-fav { position: absolute; right: 3px; top: 3px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 15px;
   font-size: 16px; line-height: 1; color: #ffffffb3; background: #0000008c; text-shadow: 0 1px 2px #000; }
