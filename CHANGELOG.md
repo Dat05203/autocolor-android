@@ -10,6 +10,18 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây.
 
 ## [Chưa phát hành]
 
+### Thêm
+- **Giao diện máy tính bảng** (từ 700 × 600 px, vd. Redmi Pad SE):
+  - Nằm ngang: menu mở từ trái; bảng Xuất, Watermark, Công thức, Gợi ý mở ở cột phải nên ảnh vẫn thấy trọn.
+  - Nằm dọc: bảng rộng tối đa 620 px ở giữa, thư viện preset 5 cột.
+  - Nhãn thanh mục, ảnh nhỏ trong dải và biểu đồ to hơn.
+
+### Thay đổi
+- Chế độ RAM thấp dựa vào RAM thật do Android báo (dưới 4600 MB). Trước đây máy 6 GB cũng bị tính là máy 4 GB vì WebView làm tròn xuống.
+
+### Sửa
+- Xoay ngang: cột chỉnh không còn nở rộng ở mục Chuẩn hóa.
+
 ## [1.0.28-mobile.8] - 2026-12-22: Chọn nơi lưu phiên
 
 ### Thêm

@@ -313,7 +313,7 @@ class Api(private val ctx: Context, private val paths: AppPaths, private val hos
         }
         if (rel == "/index.html") {
             val html = ctx.assets.open("public/index.html").use { String(it.readBytes(), Charsets.UTF_8) }
-            return res.bytes(200, MIME.getValue(".html"), MobileShell.inject(html).toByteArray(Charsets.UTF_8))
+            return res.bytes(200, MIME.getValue(".html"), MobileShell.inject(html, totalRamMb()).toByteArray(Charsets.UTF_8))
         }
         serveAsset(res, "public$rel")
     }
@@ -330,6 +330,12 @@ class Api(private val ctx: Context, private val paths: AppPaths, private val hos
             if (len >= 0) res.stream(200, type, len) { out -> input.copyTo(out, 1 shl 16) }
             else res.bytes(200, type, input.readBytes())
         }
+    }
+
+    /** RAM thật của máy (MB, phần hệ thống nhìn thấy: máy 4 GB ≈ 3700, máy 6 GB ≈ 5600). */
+    private fun totalRamMb(): Long {
+        val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+        return android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }.totalMem / 1_048_576
     }
 
     companion object {
@@ -359,13 +365,14 @@ class Api(private val ctx: Context, private val paths: AppPaths, private val hos
 
 /** Chèn lớp giao diện điện thoại vào index.html lúc phục vụ (file gốc trong APK giữ nguyên). */
 object MobileShell {
-    fun inject(html: String): String {
+    /** ramMb: navigator.deviceMemory của WebView làm tròn máy 6 GB xuống 4 nên không phân biệt được với máy 4 GB → đưa số thật vào trang. */
+    fun inject(html: String, ramMb: Long): String {
         var h = html.replace(
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover\">"
         )
         val tag = "<link rel=\"stylesheet\" href=\"style.css\">"
-        val add = "$tag\n<link rel=\"stylesheet\" href=\"/mobile/mobile.css\">\n<script src=\"/mobile/mobile.js\"></script>\n<script src=\"/mobile/export-ui.js\"></script>\n<script src=\"/mobile/ai-suggest.js\"></script>\n<script src=\"/mobile/recipes.js\"></script>\n<script src=\"/mobile/presets-fav.js\"></script>\n<script src=\"/mobile/mask.js\"></script>\n<script src=\"/mobile/session.js\"></script>"
+        val add = "$tag\n<script>window.__acRamMb=$ramMb</script>\n<link rel=\"stylesheet\" href=\"/mobile/mobile.css\">\n<script src=\"/mobile/mobile.js\"></script>\n<script src=\"/mobile/export-ui.js\"></script>\n<script src=\"/mobile/ai-suggest.js\"></script>\n<script src=\"/mobile/recipes.js\"></script>\n<script src=\"/mobile/presets-fav.js\"></script>\n<script src=\"/mobile/mask.js\"></script>\n<script src=\"/mobile/session.js\"></script>"
         h = if (h.contains(tag)) h.replace(tag, add) else h.replace("</head>", "$add\n</head>")
         return h
     }
