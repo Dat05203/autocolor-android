@@ -9,7 +9,7 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const L = () => window.__acBridge && window.__acBridge.local;
   const R = () => L() && L().renderer;
-  const LONG = (navigator.deviceMemory || 8) <= 4 ? 512 : 640, MAX = 8; // cạnh dài của bảng mask
+  const LONG = (window.__acRamMb ? window.__acRamMb < 4600 : (navigator.deviceMemory || 8) <= 4) ? 512 : 640, MAX = 8; // cạnh dài của bảng mask
 
   // ---------- Dữ liệu ----------
   const ADJ = [['ex', 'Phơi sáng', -4, 4, 0.05], ['ct', 'Tương phản', -100, 100, 1], ['hi', 'Vùng sáng', -100, 100, 1], ['sh', 'Vùng tối', -100, 100, 1],

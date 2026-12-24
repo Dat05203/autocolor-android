@@ -1,9 +1,10 @@
 
 // ---- Máy RAM thấp (≤ 4 GB, vd. Redmi 10 / máy thử 3 GB) ----
+// __acRamMb: RAM thật do máy chủ Android đưa vào trang (deviceMemory làm tròn máy 6 GB xuống 4).
 // Bản Windows đọc trước ảnh trước / sau trong dải và giữ 3 ảnh đã giải mã. Trên điện thoại 3–4 GB, đọc trước một file RAW
 // chạy ngầm (LibRaw vài trăm MB, ~10 giây CPU) đúng lúc đang chỉnh làm app giật và máy phải dùng bộ nhớ swap.
 // → Không đọc trước, giữ tối đa 2 ảnh. Kết quả chỉnh ảnh không đổi; chỉ đổi ảnh có thể chờ giải mã lại.
-if ((navigator.deviceMemory || 8) <= 4) {
+if (window.__acRamMb ? window.__acRamMb < 4600 : (navigator.deviceMemory || 8) <= 4) {
   schedulePrefetch = function () { clearTimeout(prefetchTimer); };
   cacheBitmap = function (id, bmp) {
     bitmapCache.delete(id); bitmapCache.set(id, bmp);
@@ -13,7 +14,7 @@ if ((navigator.deviceMemory || 8) <= 4) {
       if (!state.img || state.img.bitmap !== old) old.close();
     }
   };
-  winLog('máy RAM thấp (' + navigator.deviceMemory + ' GB): tắt đọc trước ảnh, giữ tối đa 2 ảnh đã giải mã');
+  winLog('máy RAM thấp (' + (window.__acRamMb ? window.__acRamMb + ' MB' : navigator.deviceMemory + ' GB') + '): tắt đọc trước ảnh, giữ tối đa 2 ảnh đã giải mã');
 }
 
 // ---- Cầu nối cho lớp điện thoại (mobile/app-bridge.js) ----

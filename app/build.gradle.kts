@@ -48,8 +48,8 @@ android {
         applicationId = "vn.autocolor.mobile"
         minSdk = 29 // Android 10: máy test Samsung SM-M205G; Redmi 10 chạy Android 11+
         targetSdk = 33
-        versionCode = 1002808 // 10028 (AutoColor 1.0.28) × 100 + bản mobile
-        versionName = "1.0.28-mobile.8"
+        versionCode = 1002809 // 10028 (AutoColor 1.0.28) × 100 + bản mobile
+        versionName = "1.0.28-mobile.9"
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild {
             cmake {

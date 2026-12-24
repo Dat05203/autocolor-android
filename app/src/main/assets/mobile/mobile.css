@@ -127,7 +127,7 @@ body.m-ui .tile .nm { font-size: 11px; padding: 4px 6px 6px; }
 /* Các thẻ của bảng gốc trong tấm trượt: phẳng, chữ to hơn, vùng chạm ≥ 44 px */
 body.m-ui .m-sheet .card, body.m-ui .m-sheet .card.match { background: none; border: 0; border-radius: 0; padding: 0; margin: 0 0 8px; }
 body.m-ui .m-sheet .card h3 { font-size: 16px; font-weight: 650; text-transform: none; letter-spacing: 0; color: var(--text); min-height: 40px; margin: 0 0 6px; gap: 8px; }
-body.m-ui .m-sheet .card h3 .link { font-size: 14px; padding: 10px 4px; }
+body.m-ui .m-sheet .card h3 .link { font-size: 14px; padding: 10px 4px; white-space: nowrap; }
 body.m-ui .card h3 .step { font-style: normal; }
 body.m-ui .muted.small, body.m-ui p.small { font-size: 12.5px; line-height: 1.45; }
 body.m-ui .btn { min-height: 44px; padding: 10px 14px; font-size: 14px; border-radius: 10px; }
@@ -199,7 +199,7 @@ body.m-full .m-bar, body.m-full .m-dock, body.m-full #strip { display: none !imp
 /* Xoay ngang: ảnh bên trái, cột chỉnh bên phải (bảng luôn mở) */
 @media (orientation: landscape) {
   body.m-ui .layout { flex-direction: row; }
-  .m-dock { flex: 0 0 min(400px, 44vw); border-left: 1px solid var(--line); }
+  .m-dock { flex: 0 0 min(400px, 44vw); min-width: 0; border-left: 1px solid var(--line); }
   .m-sheet { flex: 1 1 auto; height: auto !important; border-radius: 0; border-top: 0; }
   .m-sh-head { cursor: default; }
   .m-grab { visibility: hidden; }
@@ -400,3 +400,35 @@ body.m-ui .tile .m-fav.on { color: var(--accent2); }
 /* Khi bảng xuất / watermark mở: khung xem vẫn thấy phía trên để xem trước khung cắt + watermark */
 .m-xsheet .m-scrim { background: #0000004d; }
 .m-xsheet .m-menu { max-height: 66vh; }
+
+/* ===================== Máy tính bảng (vd. Redmi Pad SE 11", 1920×1200) =====================
+   Cả hai chiều đều lớn: điện thoại xoay ngang (cao < 500 px) không dính. */
+@media (min-width: 700px) and (min-height: 600px) {
+  .m-nav { height: 66px; }
+  .m-nav button { font-size: 12px; letter-spacing: 0; }
+  .m-nav button svg.m-i { width: 24px; height: 24px; }
+  body.m-ui #strip:not([hidden]) { height: 88px; }
+  body.m-ui .asset, .m-add { width: 70px; height: 70px; }
+  body.m-ui .asset .tag { font-size: 9.5px; }
+  body.m-ui .viewer-info { font-size: 12.5px; }
+  .m-ttl b { font-size: 16px; }
+  body.m-ui .m-sh-head .hist-box { width: 120px; height: 30px; top: 3px; }
+  body.m-ui .muted.small, body.m-ui p.small { font-size: 13px; }
+  body.m-ui .tile .nm { font-size: 12px; }
+  body.m-ui .modal { width: min(560px, calc(100vw - 40px)); }
+  .m-menu { left: 50%; right: auto; width: min(620px, 100%); margin-left: calc(min(620px, 100%) / -2); }
+  .m-crop-acts { width: min(620px, 100%); margin: 0 auto; box-sizing: border-box; }
+}
+@media (min-width: 700px) and (min-height: 600px) and (orientation: portrait) {
+  body.m-ui .grid { grid-template-columns: repeat(5, 1fr); }
+}
+/* Tablet nằm ngang: menu mở từ trái, bảng Xuất / Watermark / Công thức… mở ở cột phải nên ảnh vẫn thấy trọn */
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  .m-dock { flex-basis: 430px; }
+  .m-menu-wrap .m-menu { top: 0; bottom: 0; left: 0; right: auto; width: 380px; margin-left: 0; max-height: none; border-top: 0; border-right: 1px solid var(--line2); border-radius: 0;
+    padding-top: calc(10px + env(safe-area-inset-top)); animation-name: m-left; }
+  .m-menu-wrap.m-xsheet .m-menu { left: auto; right: 0; width: 430px; max-height: none; border-right: 0; border-left: 1px solid var(--line2); animation-name: m-right; }
+  .m-menu-wrap .m-grab { display: none; }
+}
+@keyframes m-left { from { transform: translateX(-24px); opacity: 0; } }
+@keyframes m-right { from { transform: translateX(24px); opacity: 0; } }
