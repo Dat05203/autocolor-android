@@ -10,6 +10,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây.
 
 ## [Chưa phát hành]
 
+## [1.0.28-mobile.9] - 2026-12-24: Giao diện máy tính bảng
+
 ### Thêm
 - **Giao diện máy tính bảng** (từ 700 × 600 px, vd. Redmi Pad SE):
   - Nằm ngang: menu mở từ trái; bảng Xuất, Watermark, Công thức, Gợi ý mở ở cột phải nên ảnh vẫn thấy trọn.
@@ -182,7 +184,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây.
   - Xóa vật thể (LaMa), nắn dáng, nhận diện mặt trên ảnh có người.
   - Watermark bằng logo PNG, lật ngang khi xuất, xuất TIFF có cắt khung.
 
-[Chưa phát hành]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.8...HEAD
+[Chưa phát hành]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.9...HEAD
+[1.0.28-mobile.9]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.8...v1.0.28-mobile.9
 [1.0.28-mobile.8]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.7...v1.0.28-mobile.8
 [1.0.28-mobile.7]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.6...v1.0.28-mobile.7
 [1.0.28-mobile.6]: https://github.com/Dat05203/autocolor-android/compare/v1.0.28-mobile.5...v1.0.28-mobile.6
